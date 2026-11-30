@@ -27,6 +27,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddTransient<EmailService>();
+builder.Services.AddTransient<SellerStatsService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 

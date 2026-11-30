@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PUPLatagHub.Data;
 using PUPLatagHub.Models;
+using PUPLatagHub.Services;
 
 namespace PUPLatagHub.Controllers
 {
@@ -10,10 +11,12 @@ namespace PUPLatagHub.Controllers
     public class ReviewsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly SellerStatsService _sellerStatsService;
 
-        public ReviewsController(ApplicationDbContext context)
+        public ReviewsController(ApplicationDbContext context, SellerStatsService sellerStatsService)
         {
             _context = context;
+            _sellerStatsService = sellerStatsService;
         }
 
         [HttpPost]
@@ -33,6 +36,12 @@ namespace PUPLatagHub.Controllers
             {
                 _context.Reviews.Add(review);
                 await _context.SaveChangesAsync();
+
+                var product = await _context.Products.FindAsync(productId);
+                if (product != null)
+                {
+                    await _sellerStatsService.EvaluateTrustedSellerBadgeAsync(product.SellerId);
+                }
             }
 
             return RedirectToAction("Details", "Products", new { id = productId });
@@ -52,6 +61,12 @@ namespace PUPLatagHub.Controllers
             review.Comment = comment;
             await _context.SaveChangesAsync();
 
+            var product = await _context.Products.FindAsync(review.ProductId);
+            if (product != null)
+            {
+                await _sellerStatsService.EvaluateTrustedSellerBadgeAsync(product.SellerId);
+            }
+
             return RedirectToAction("Details", "Products", new { id = review.ProductId });
         }
 
@@ -68,6 +83,12 @@ namespace PUPLatagHub.Controllers
             int productId = review.ProductId;
             _context.Reviews.Remove(review);
             await _context.SaveChangesAsync();
+
+            var product = await _context.Products.FindAsync(productId);
+            if (product != null)
+            {
+                await _sellerStatsService.EvaluateTrustedSellerBadgeAsync(product.SellerId);
+            }
 
             return RedirectToAction("Details", "Products", new { id = productId });
         }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PUPLatagHub.Data;
 using PUPLatagHub.Models;
+using PUPLatagHub.Services;
 
 namespace PUPLatagHub.Controllers
 {
@@ -11,10 +12,12 @@ namespace PUPLatagHub.Controllers
     public class PreOrdersController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly SellerStatsService _sellerStatsService;
 
-        public PreOrdersController(ApplicationDbContext context)
+        public PreOrdersController(ApplicationDbContext context, SellerStatsService sellerStatsService)
         {
             _context = context;
+            _sellerStatsService = sellerStatsService;
         }
 
         public async Task<IActionResult> Index()
@@ -95,6 +98,11 @@ namespace PUPLatagHub.Controllers
 
             preOrder.Status = status;
             await _context.SaveChangesAsync();
+
+            if (status == "Completed" && preOrder.Product != null)
+            {
+                await _sellerStatsService.EvaluateTrustedSellerBadgeAsync(preOrder.Product.SellerId);
+            }
 
             return RedirectToAction(nameof(Index));
         }

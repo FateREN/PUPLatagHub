@@ -102,12 +102,10 @@ namespace PUPLatagHub.Data.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
@@ -144,12 +142,10 @@ namespace PUPLatagHub.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Value")
                         .HasColumnType("nvarchar(max)");
@@ -190,6 +186,9 @@ namespace PUPLatagHub.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsTrustedSeller")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -287,6 +286,9 @@ namespace PUPLatagHub.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("BuyerId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -314,6 +316,8 @@ namespace PUPLatagHub.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("BuyerId");
 
@@ -376,6 +380,9 @@ namespace PUPLatagHub.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Comment")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -395,6 +402,8 @@ namespace PUPLatagHub.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("ProductId");
 
@@ -456,6 +465,10 @@ namespace PUPLatagHub.Data.Migrations
 
             modelBuilder.Entity("PUPLatagHub.Models.PreOrder", b =>
                 {
+                    b.HasOne("PUPLatagHub.Models.ApplicationUser", null)
+                        .WithMany("PreOrders")
+                        .HasForeignKey("ApplicationUserId");
+
                     b.HasOne("PUPLatagHub.Models.ApplicationUser", "Buyer")
                         .WithMany()
                         .HasForeignKey("BuyerId")
@@ -480,7 +493,7 @@ namespace PUPLatagHub.Data.Migrations
                         .HasForeignKey("CampusEventId");
 
                     b.HasOne("PUPLatagHub.Models.ApplicationUser", "Seller")
-                        .WithMany()
+                        .WithMany("Products")
                         .HasForeignKey("SellerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -492,6 +505,10 @@ namespace PUPLatagHub.Data.Migrations
 
             modelBuilder.Entity("PUPLatagHub.Models.Review", b =>
                 {
+                    b.HasOne("PUPLatagHub.Models.ApplicationUser", null)
+                        .WithMany("Reviews")
+                        .HasForeignKey("ApplicationUserId");
+
                     b.HasOne("PUPLatagHub.Models.Product", "Product")
                         .WithMany("Reviews")
                         .HasForeignKey("ProductId")
@@ -507,6 +524,15 @@ namespace PUPLatagHub.Data.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("PUPLatagHub.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("PreOrders");
+
+                    b.Navigation("Products");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("PUPLatagHub.Models.CampusEvent", b =>
