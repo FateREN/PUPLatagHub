@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torre Lorenzo Studio Unit near PUP | PUP-Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar-wrapper">
+    <div class="container navbar-row">
+      <nav class="nav-pill nav-left">
+        <a href="index.html" class="brand-logo">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html">Gadgets</a></li>
+          <li><a href="index.html">Food</a></li>
+          <li><a href="index.html">Books</a></li>
+          <li><a href="index.html">Uniform</a></li>
+          <li><a href="index.html">Services</a></li>
+          <li><a href="index.html">Accessories</a></li>
+          <li><a href="index.html">All Categories</a></li>
+          <li><a href="leaderboards.html" class="nav-gold">Leaderboards</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-pill nav-right">
+        <button type="button" class="nav-action-btn" onclick="openModal('create-account-modal')">Register</button>
+        <button type="button" class="nav-action-btn" onclick="openModal('login-modal')">Log in</button>
+        <button type="button" class="nav-action-btn nav-gold" onclick="openModal('login-modal')">Sell</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- COMPACT SUB-SEARCH BAR -->
+    <form class="detail-search-bar" action="index.html" method="get">
+      <div class="detail-search-input">
+        <span>🔍</span>
+        <input type="text" placeholder="Search for dorms, books, or items..." aria-label="Search for dorms, books, or items" />
+      </div>
+      <div class="detail-search-loc">
+        <span>📍</span>
+        <input type="text" value="Near PUP Sta. Mesa" aria-label="Location" />
+      </div>
+      <button type="submit" class="btn-search">Search</button>
+    </form>
+
+    <!-- BREADCRUMB -->
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="index.html">Dorm &amp; Condo</a>
+      <span>›</span>
+      <a href="index.html">Sta. Mesa</a>
+      <span>›</span>
+      <span class="breadcrumb-current">Torre Lorenzo Studio Unit near PUP</span>
+    </nav>
+
+    <!-- 3-PHOTO GALLERY -->
+    <section class="gallery-grid" aria-label="Listing Photos">
+      <div class="gallery-item">
+        <img src="images/dorm-torre.jpg" alt="Torre Lorenzo Studio Unit bedroom with bunk beds" />
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/dorm-torre-2.png" alt="Torre Lorenzo Studio Unit kitchen and refrigerator" />
+        <div class="carousel-dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/dorm-torre-3.png" alt="Torre Lorenzo Studio Unit dining and living area" />
+        <div class="gallery-overlay-top">
+          <span class="likes-badge">♡ 4 likes</span>
+          <button type="button" class="more-btn" aria-label="More options">⋮</button>
+        </div>
+        <button type="button" class="gallery-next-btn" aria-label="Next photo">›</button>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN LISTING BODY -->
+    <section class="detail-body-grid">
+
+      <!-- LEFT COLUMN: TITLE, HIGHLIGHTS, UNIT STATUS, DESCRIPTION -->
+      <div class="detail-main-col">
+        <h1 class="detail-title">Torre Lorenzo Studio Unit near PUP</h1>
+        <p class="detail-price">PHP 5,500 <span>/ month</span></p>
+
+        <div class="detail-highlights">
+          <span>🛋️ Fully Furnished • 21 sqm</span>
+          <span>✓ Direct Owner • Viewing Available</span>
+          <span>📍 Teresa / Sta. Mesa, Manila</span>
+        </div>
+
+        <hr class="detail-divider" />
+
+        <div class="detail-section">
+          <h2>Unit Status</h2>
+          <p class="status-highlight">Ready for Occupancy</p>
+          <p class="status-subtext">Clean unit with bunk bed, study desk, and aircon provision—ideal for PUP students</p>
+        </div>
+
+        <hr class="detail-divider" />
+
+        <div class="detail-section">
+          <h2>Description</h2>
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-label">Posted</span>
+              <span class="spec-value">1 hour ago</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Unit Type</span>
+              <span class="spec-value">Studio Unit (1 Bed,<br />1 Bath)</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Floor Area</span>
+              <span class="spec-value">21 sqm</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Minimum Lease</span>
+              <span class="spec-value">6 months</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Inclusions</span>
+              <span class="spec-value">Bunk Bed,<br />Desk, Cabinet,<br />Kitchen Area</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Location Area</span>
+              <span class="spec-value">Sta. Mesa,<br />Manila</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: SELLER CARD & OFFER BOX -->
+      <aside class="detail-sidebar-col">
+        <div class="seller-card">
+          <a href="seller-profile.html" class="seller-card-header">
+            <img src="images/PUPLogo.png" alt="SintaSinta" class="seller-card-avatar" />
+            <div>
+              <div class="seller-card-name-row">
+                <span class="seller-card-name">SintaSinta</span>
+                <span class="seller-card-handle">@sintasinta143</span>
+              </div>
+              <p class="seller-card-rating">★ 5.0 • Verified PUP Seller</p>
+            </div>
+          </a>
+
+          <button type="button" class="btn-seller-chat">Chat</button>
+
+          <hr class="seller-card-divider" />
+
+          <p class="offer-label">Propose a monthly rate / inquiry</p>
+          <div class="offer-row">
+            <input type="text" class="offer-input" value="PHP 5300" aria-label="Proposed monthly rate" />
+            <button type="button" class="btn-make-offer">Make Offer</button>
+          </div>
+        </div>
+      </aside>
+
+    </section>
+
+  </main>
+
+  <!-- LOG IN MODAL -->
+  <div id="login-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'login-modal')">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div class="brand-logo small">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+      </div>
+      <h2 class="modal-title">Log in</h2>
+      <p class="modal-subtitle">Log in to your PUP-Up Iskolar account</p>
+
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal('login-modal');">
+        <input type="email" class="modal-input" placeholder="PUP Webmail (e.g. name@iskolarngbayan.pup.edu.ph)" required />
+        <input type="password" class="modal-input" placeholder="Password" required />
+        <button type="submit" class="btn-modal-primary">Continue with webmail</button>
+      </form>
+
+      <p class="modal-switch">
+        Don't have an account yet?
+        <button type="button" class="link-gold" onclick="switchModal('login-modal', 'create-account-modal')">Sign up</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT MODAL -->
+  <div id="create-account-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'create-account-modal')">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div class="brand-logo small">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('create-account-modal')">&times;</button>
+      </div>
+      <h2 class="modal-title">Create account</h2>
+
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal('create-account-modal');">
+        <select class="modal-input">
+          <option>Select campus / marketplace</option>
+          <option>PUP Sta. Mesa (Main Campus)</option>
+          <option>PUP CEA / Pureza</option>
+          <option>PUP Hasmin / Valencia</option>
+        </select>
+
+        <div class="verify-row">
+          <input type="email" class="modal-input" placeholder="iskolar@iskolarngbayan.pup.edu.ph" required />
+          <button type="button" class="btn-verify">Verify</button>
+        </div>
+
+        <p class="modal-note">
+          To ensure a safe community, PUP-Up Iskolars verify their email. A verification code will be sent to your inbox.
+        </p>
+
+        <label class="checkbox-row">
+          <input type="checkbox" checked />
+          <span>I agree to receive campus announcements and marketplace updates from PUP-Up</span>
+        </label>
+
+        <button type="submit" class="btn-modal-primary">Sign up</button>
+      </form>
+
+      <p class="modal-switch">
+        Already have an account?
+        <button type="button" class="link-gold" onclick="switchModal('create-account-modal', 'login-modal')">Log in</button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+    function switchModal(fromId, toId) {
+      closeModal(fromId);
+      openModal(toId);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUP-Up | Buy, Sell, and Trade Across PUP!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar-wrapper">
+    <div class="container navbar-row">
+      <nav class="nav-pill nav-left">
+        <a href="index.html" class="brand-logo">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#">Gadgets</a></li>
+          <li><a href="#">Food</a></li>
+          <li><a href="#">Books</a></li>
+          <li><a href="#">Uniform</a></li>
+          <li><a href="#">Services</a></li>
+          <li><a href="#">Accessories</a></li>
+          <li><a href="#">All Categories</a></li>
+          <li><a href="leaderboards.html" class="nav-gold">Leaderboards</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-pill nav-right">
+        <button type="button" class="nav-action-btn" onclick="openModal('create-account-modal')">Register</button>
+        <button type="button" class="nav-action-btn" onclick="openModal('login-modal')">Log in</button>
+        <button type="button" class="nav-action-btn nav-gold" onclick="openModal('login-modal')">Sell</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO BANNER -->
+    <section class="hero-banner" style="background-image: linear-gradient(90deg, rgba(26, 7, 7, 0.85) 0%, rgba(26, 7, 7, 0.45) 60%, rgba(26, 7, 7, 0.3) 100%), url('images/pup-lagoon-hero.jpg');">
+      <div class="hero-content">
+        <h1>Buy, Sell, and Trade Across PUP!</h1>
+
+        <div class="search-widget">
+          <div class="search-tabs">
+            <button type="button" class="search-tab active">Marketplace</button>
+            <button type="button" class="search-tab">Dorm &amp; Condo</button>
+            <button type="button" class="search-tab">Services</button>
+          </div>
+          <form class="search-bar-box" action="#" method="get">
+            <div class="search-field">
+              <select aria-label="Category">
+                <option>Category</option>
+                <option>Dorm &amp; Condo</option>
+                <option>Books &amp; Reviewers</option>
+                <option>Gadgets &amp; Tech</option>
+                <option>Uniform &amp; Merch</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <select aria-label="Campus">
+                <option>Sta. Mesa Campus</option>
+                <option>CEA / Pureza</option>
+                <option>Hasmin / Valencia</option>
+                <option>PUP Taguig</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <select aria-label="Condition">
+                <option>Condition: Any</option>
+                <option>Brand New</option>
+                <option>Lightly Used</option>
+                <option>Well Used</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <select aria-label="Budget">
+                <option>Budget</option>
+                <option>Under PHP 500</option>
+                <option>PHP 500 - 2,000</option>
+                <option>PHP 2,000+</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-search">Search</button>
+          </form>
+        </div>
+
+        <p class="trending-row">
+          <span>Trending:</span>
+          <a href="#">PUP Uniform</a> •
+          <a href="#">Calculus Books</a> •
+          <a href="listing-detail.html">Dorm Rooms</a> •
+          <a href="#">Laptops</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- PROMO BANNERS -->
+    <section class="promo-grid">
+      <a href="#" class="promo-card">
+        <img src="images/promo-iskotaris.jpg" alt="IskoTaris 2026 - A Student's Year-End Celebration" />
+      </a>
+      <a href="#" class="promo-card">
+        <img src="images/promo-fireworks.jpg" alt="PUP Campus Year-End Celebration" />
+      </a>
+    </section>
+
+    <!-- FEATURED CATEGORIES -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2>Featured Categories</h2>
+      </div>
+      <div class="category-grid">
+        <a href="#" class="category-card">
+          <img src="images/cat-books.jpg" alt="Books & Reviewers" />
+          <h3>Books &amp; Reviewers</h3>
+          <p>120+ Listings</p>
+        </a>
+        <a href="#" class="category-card">
+          <img src="images/cat-dorms.jpg" alt="Dorm & Condo" />
+          <h3>Dorm &amp; Condo</h3>
+          <p>45+ Listings</p>
+        </a>
+        <a href="#" class="category-card">
+          <img src="images/cat-gadgets.jpg" alt="Gadgets & Tech" />
+          <h3>Gadgets &amp; Tech</h3>
+          <p>85+ Listings</p>
+        </a>
+        <a href="#" class="category-card">
+          <img src="images/cat-merch.jpg" alt="Clothing & Merch" />
+          <h3>Clothing &amp; Merch</h3>
+          <p>60+ Listings</p>
+        </a>
+        <a href="#" class="category-card">
+          <img src="images/cat-services.jpg" alt="Student Services" />
+          <h3>Student Services</h3>
+          <p>30+ Listings</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- NEWLY LISTED DORMS & CONDOS -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2>Newly Listed Dorms &amp; Condos Near PUP</h2>
+        <a href="#" class="view-all-link">View All 'Sta. Mesa' &gt;</a>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill active">Sta. Mesa</button>
+        <button type="button" class="pill">Pureza</button>
+        <button type="button" class="pill">Anonas</button>
+        <button type="button" class="pill">Stop &amp; Shop</button>
+        <button type="button" class="pill">Cubao</button>
+        <button type="button" class="pill">Recto</button>
+        <button type="button" class="pill">Legarda</button>
+      </div>
+
+      <div class="product-grid">
+        <!-- CARD 1: TORRE LORENZO (CLICKABLE TO LISTING DETAIL & SINTASINTA SELLER PROFILE) -->
+        <article class="listing-card">
+          <a href="listing-detail.html" class="listing-thumb">
+            <img src="images/dorm-torre.jpg" alt="Torre Lorenzo Studio Unit near PUP" />
+            <div class="carousel-dots">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 5,500</span>
+            <span class="likes">4 ♡</span>
+          </div>
+          <a href="listing-detail.html" class="listing-title">Torre Lorenzo Studio Unit near PUP</a>
+          <p class="listing-meta">1 Bed • 1 Bath • 21 sqm • Sta. Mesa</p>
+          <div class="listing-seller-row">
+            <a href="seller-profile.html" class="seller-info">
+              <img src="images/PUPLogo.png" alt="SintaSinta" class="seller-avatar" />
+              <div>
+                <span class="seller-name">SintaSinta</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <a href="listing-detail.html" class="btn-chat">Chat</a>
+          </div>
+        </article>
+
+        <!-- CARD 2 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/dorm-teresa.jpg" alt="Teresa St. Dormitory" />
+            <div class="carousel-dots">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 3,500</span>
+            <span class="likes">6 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Teresa St. Dormitory</a>
+          <p class="listing-meta">3 Bed • 1 Bath • 25 sqm • Sta. Mesa</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-keonho.jpg" alt="Keonh0_0" class="seller-avatar" />
+              <div>
+                <span class="seller-name">Keonh0_0</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+
+        <!-- CARD 3 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/dorm-pureza.jpg" alt="Pureza Condo" />
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 6,000</span>
+            <span class="likes">10 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Pureza Condo</a>
+          <p class="listing-meta">2 Bed • 1 Bath • 27 sqm • Sta. Mesa</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-iskalily.jpg" alt="IskaLily" class="seller-avatar" />
+              <div>
+                <span class="seller-name">IskaLily</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+
+        <!-- CARD 4 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/dorm-anonas.jpg" alt="Anonas Studio Unit" />
+            <div class="carousel-dots">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 3,000</span>
+            <span class="likes">33 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Anonas Studio Unit</a>
+          <p class="listing-meta">1 Bed • 1 Bath • 20 sqm • Sta. Mesa</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-808eom.jpg" alt="808eom" class="seller-avatar" />
+              <div>
+                <span class="seller-name">808eom</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- NEWLY LISTED BOOKS FOR SALE -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2>Newly Listed Books for Sale</h2>
+        <a href="#" class="view-all-link">View All 'Accounting' &gt;</a>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill active">Accounting</button>
+        <button type="button" class="pill">Mathematics</button>
+        <button type="button" class="pill">Natural Sciences</button>
+        <button type="button" class="pill">Writing</button>
+        <button type="button" class="pill">Philosophy</button>
+        <button type="button" class="pill">Life and Works of Rizal</button>
+        <button type="button" class="pill">Literature &amp; Classics</button>
+      </div>
+
+      <div class="product-grid">
+        <!-- BOOK 1 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/book-takeall.jpg" alt="Take all Accounting Books" />
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 7,500</span>
+            <span class="likes">9 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Take all</a>
+          <p class="listing-meta">9 Books in total</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-liv.jpg" alt="LIV" class="seller-avatar" />
+              <div>
+                <span class="seller-name">LIV</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+
+        <!-- BOOK 2 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/book-basic-acc.jpg" alt="Basic Financial Accounting and Reporting" />
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 750</span>
+            <span class="likes">14 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Basic Financial Accounting and Reporting</a>
+          <p class="listing-meta">Pre-loved, no damage</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-lana.jpg" alt="lana" class="seller-avatar" />
+              <div>
+                <span class="seller-name">lana</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+
+        <!-- BOOK 3 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/book-int-acc.jpg" alt="Accounting Books Take ALL" />
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 6,000</span>
+            <span class="likes">28 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Accounting Books Take ALL</a>
+          <p class="listing-meta">No annotations, condition is very nice</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-cpadiva.jpg" alt="cpadiva" class="seller-avatar" />
+              <div>
+                <span class="seller-name">cpadiva</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+
+        <!-- BOOK 4 -->
+        <article class="listing-card">
+          <a href="#" class="listing-thumb">
+            <img src="images/book-4sale.jpg" alt="Accounting Books 4 Sale" />
+          </a>
+          <div class="listing-price-row">
+            <span class="price">PHP 3,000</span>
+            <span class="likes">10 ♡</span>
+          </div>
+          <a href="#" class="listing-title">Accounting Books 4 Sale</a>
+          <p class="listing-meta">Different titles available!</p>
+          <div class="listing-seller-row">
+            <a href="#" class="seller-info">
+              <img src="images/avatar-chhichi.jpg" alt="chhichi" class="seller-avatar" />
+              <div>
+                <span class="seller-name">chhichi</span>
+                <span class="post-time">⚡ 1 hour ago</span>
+              </div>
+            </a>
+            <button type="button" class="btn-chat">Chat</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+<!-- LOG IN MODAL -->
+  <div id="login-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'login-modal')">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div class="brand-logo small">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+      </div>
+      <h2 class="modal-title">Log in</h2>
+      <p class="modal-subtitle">Log in to your PUP-Up Iskolar account</p>
+
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal('login-modal');">
+        <input type="email" class="modal-input" placeholder="PUP Webmail (e.g. name@iskolarngbayan.pup.edu.ph)" required />
+        <input type="password" class="modal-input" placeholder="Password" required />
+        <button type="submit" class="btn-modal-primary">Continue with webmail</button>
+      </form>
+
+      <p class="modal-switch">
+        Don't have an account yet?
+        <button type="button" class="link-gold" onclick="switchModal('login-modal', 'create-account-modal')">Sign up</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT MODAL -->
+  <div id="create-account-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'create-account-modal')">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div class="brand-logo small">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('create-account-modal')">&times;</button>
+      </div>
+      <h2 class="modal-title">Create account</h2>
+
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal('create-account-modal');">
+        <select class="modal-input">
+          <option>Select campus / marketplace</option>
+          <option>PUP Sta. Mesa (Main Campus)</option>
+          <option>PUP CEA / Pureza</option>
+          <option>PUP Hasmin / Valencia</option>
+        </select>
+
+        <div class="verify-row">
+          <input type="email" class="modal-input" placeholder="iskolar@iskolarngbayan.pup.edu.ph" required />
+          <button type="button" class="btn-verify">Verify</button>
+        </div>
+
+        <p class="modal-note">
+          To ensure a safe community, PUP-Up Iskolars verify their email. A verification code will be sent to your inbox.
+        </p>
+
+        <label class="checkbox-row">
+          <input type="checkbox" checked />
+          <span>I agree to receive campus announcements and marketplace updates from PUP-Up</span>
+        </label>
+
+        <button type="submit" class="btn-modal-primary">Sign up</button>
+      </form>
+
+      <p class="modal-switch">
+        Already have an account?
+        <button type="button" class="link-gold" onclick="switchModal('create-account-modal', 'login-modal')">Log in</button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+    function switchModal(fromId, toId) {
+      closeModal(fromId);
+      openModal(toId);
+    }
+  </script>
+
+</body>
+</html>

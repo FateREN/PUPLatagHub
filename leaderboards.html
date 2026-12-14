@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seller Leaderboard | PUP-Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar-wrapper">
+    <div class="container navbar-row">
+      <nav class="nav-pill nav-left">
+        <a href="index.html" class="brand-logo">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html">Gadgets</a></li>
+          <li><a href="index.html">Food</a></li>
+          <li><a href="index.html">Books</a></li>
+          <li><a href="index.html">Uniform</a></li>
+          <li><a href="index.html">Services</a></li>
+          <li><a href="index.html">Accessories</a></li>
+          <li><a href="index.html">All Categories</a></li>
+          <li><a href="leaderboards.html" class="nav-gold">Leaderboards</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-pill nav-right">
+        <button type="button" class="nav-action-btn" onclick="openModal('create-account-modal')">Register</button>
+        <button type="button" class="nav-action-btn" onclick="openModal('login-modal')">Log in</button>
+        <button type="button" class="nav-action-btn nav-gold" onclick="openModal('login-modal')">Sell</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container leaderboard-page">
+
+    <!-- LEADERBOARD HEADER & FILTERS -->
+    <section class="lb-hero-header">
+      <div>
+        <p class="lb-eyebrow">THE BEST OF OUR CAMPUS</p>
+        <h1 class="lb-title">Seller Leaderboard</h1>
+        <p class="lb-subtitle">Top-rated &amp; verified Iskolar sellers at PUP Lagoon-Latag</p>
+      </div>
+
+      <div class="lb-header-right">
+        <div class="lb-timeframe-pills">
+          <button type="button" class="lb-pill active">This Month</button>
+          <button type="button" class="lb-pill">This Semester</button>
+          <button type="button" class="lb-pill">All Time</button>
+          <select class="lb-category-select" aria-label="Filter leaderboard by category">
+            <option>Category</option>
+            <option>Dorms &amp; Condo</option>
+            <option>Books</option>
+            <option>Gadgets</option>
+            <option>Food</option>
+            <option>Uniform</option>
+            <option>Accessories</option>
+            <option>Services</option>
+          </select>
+        </div>
+        <p class="lb-tagline">A little campus love, earned one order at a time.</p>
+      </div>
+    </section>
+
+    <!-- TOP 3 PODIUM CARDS -->
+    <section class="podium-grid" aria-label="Top 3 Sellers">
+      <!-- #2: LATAG SERYE -->
+      <article class="podium-card">
+        <p class="podium-rank-label">#2 &bull; CAMPUS FAVORITE</p>
+        <img src="images/lb-latag-serye.png" alt="Latag Serye" class="podium-avatar" />
+        <h2 class="podium-name">Latag Serye</h2>
+        <p class="podium-meta">
+          <strong>5.0</strong> <span class="star-gold">★</span> &bull; <strong>286</strong> completed orders
+        </p>
+        <div class="podium-tags">
+          <span class="podium-tag">Above and beyond</span>
+          <span class="podium-tag">Great communication</span>
+        </div>
+        <a href="seller-profile.html" class="btn-visit-stall">Visit Stall ↗</a>
+      </article>
+
+      <!-- #1: SINTASINTA -->
+      <article class="podium-card podium-first">
+        <p class="podium-rank-label gold-label">👑 #1 &bull; SELLER OF THE MONTH</p>
+        <img src="images/PUPLogo.png" alt="SintaSinta" class="podium-avatar first-avatar" />
+        <h2 class="podium-name">SintaSinta</h2>
+        <p class="podium-meta">
+          <strong>5.0</strong> <span class="star-gold">★</span> &bull; <strong>342</strong> completed orders
+        </p>
+        <div class="podium-tags">
+          <span class="podium-tag">Above and beyond</span>
+          <span class="podium-tag">Great communication</span>
+        </div>
+        <a href="seller-profile.html" class="btn-visit-stall first-stall-btn">Visit Stall ↗</a>
+      </article>
+
+      <!-- #3: UBRA MANYIKA -->
+      <article class="podium-card">
+        <p class="podium-rank-label">#3 &bull; RISING STAR</p>
+        <img src="images/lb-ubra-manyika.png" alt="Ubra Manyika" class="podium-avatar" />
+        <h2 class="podium-name">Ubra Manyika</h2>
+        <p class="podium-meta">
+          <strong>5.0</strong> <span class="star-gold">★</span> &bull; <strong>251</strong> completed orders
+        </p>
+        <div class="podium-tags">
+          <span class="podium-tag">Above and beyond</span>
+          <span class="podium-tag">Great communication</span>
+        </div>
+        <a href="seller-profile.html" class="btn-visit-stall">Visit Stall ↗</a>
+      </article>
+    </section>
+
+    <!-- BOTTOM SPLIT: STANDOUTS TABLE (4-10) & TRUSTED SELLER BADGES -->
+    <section class="lb-bottom-grid">
+
+      <!-- LEFT: RANKS 4-10 -->
+      <div class="standouts-panel">
+        <div class="standouts-header">
+          <div class="standouts-title-wrap">
+            <h2>More campus standouts</h2>
+            <span class="standouts-range">4–10</span>
+          </div>
+          <span class="standouts-period">THIS MONTH</span>
+        </div>
+
+        <div class="standouts-table-wrap">
+          <table class="standouts-table">
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>SELLER</th>
+                <th>CATEGORY</th>
+                <th>RATING</th>
+                <th>TRUST BADGES</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rank-num">04</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-thalipapa.png" alt="Thalipapa" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">Thalipapa <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">128 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Gadgets</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-purple">✦</span>
+                    <span class="mini-badge b-pink">♡</span>
+                    <span class="mini-badge b-emerald">✿</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="rank-num">05</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-book-sinta.png" alt="Book-Sinta" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">Book-Sinta <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">116 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Books</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-pink">♡</span>
+                    <span class="mini-badge b-emerald">✿</span>
+                    <span class="mini-badge b-blue">💬</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="rank-num">06</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-kape-kuripot.png" alt="Kape Kuripot" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">Kape Kuripot <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">104 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Food</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-emerald">✿</span>
+                    <span class="mini-badge b-blue">💬</span>
+                    <span class="mini-badge b-amber">⏱</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="rank-num">07</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-preloved-lei.png" alt="Preloved by Lei" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">Preloved by Lei <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">98 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Uniform</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-blue">💬</span>
+                    <span class="mini-badge b-amber">⏱</span>
+                    <span class="mini-badge b-purple">✦</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="rank-num">08</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-anik-anik.png" alt="Anik-anik ni Chayve" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">Anik-anik ni Chayve <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">87 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Accessories</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-amber">⏱</span>
+                    <span class="mini-badge b-purple">✦</span>
+                    <span class="mini-badge b-pink">♡</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="rank-num">09</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-rsj-printshop.png" alt="RSJ Printshop" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">RSJ Printshop <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">79 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Services</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-purple">✦</span>
+                    <span class="mini-badge b-pink">♡</span>
+                    <span class="mini-badge b-emerald">✿</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="rank-num">10</td>
+                <td>
+                  <div class="lb-seller-cell">
+                    <img src="images/lb-turon-isko.png" alt="Turon ni Isko" class="lb-row-avatar" />
+                    <div>
+                      <div class="lb-row-name">Turon ni Isko <span class="verified-check-sm">✓</span></div>
+                      <div class="lb-row-orders">72 completed orders</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="lb-cat-pill">Food</span></td>
+                <td class="lb-rating-cell">4.9 <span class="star-gold">★</span></td>
+                <td>
+                  <div class="lb-mini-badges">
+                    <span class="mini-badge b-pink">♡</span>
+                    <span class="mini-badge b-emerald">✿</span>
+                    <span class="mini-badge b-blue">💬</span>
+                  </div>
+                </td>
+                <td class="lb-action-cell">
+                  <a href="seller-profile.html" class="btn-view-profile">View Profile</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="standouts-footnote">🛡️ Ranked by buyer ratings, completed orders, and earned trust.</p>
+      </div>
+
+      <!-- RIGHT: TRUSTED SELLER BADGES -->
+      <aside class="badges-panel">
+        <h2 class="badges-heading"><span class="gold-shield">🛡️</span> Trusted Seller Badges</h2>
+        <p class="badges-sub">Small badges. Big peace of mind.</p>
+        <p class="badges-desc">Here's what makes an Iskolar seller stand out.</p>
+
+        <div class="featured-verified-box">
+          <span class="verified-gold-circle">✓</span>
+          <div>
+            <div class="featured-verified-title">Verified PUP Seller</div>
+            <div class="featured-verified-sub">Trusted by Isko and Iska</div>
+          </div>
+        </div>
+
+        <ul class="badge-legend-list">
+          <li>
+            <span class="legend-icon b-purple">✦</span>
+            <div>
+              <strong>Unique Listings</strong>
+              <p>Finds you won't see in every stall.</p>
+            </div>
+          </li>
+          <li>
+            <span class="legend-icon b-pink">♡</span>
+            <div>
+              <strong>Above and Beyond</strong>
+              <p>A little extra care in every order.</p>
+            </div>
+          </li>
+          <li>
+            <span class="legend-icon b-emerald">✿</span>
+            <div>
+              <strong>Value for Money</strong>
+              <p>Student-friendly prices, worth it finds.</p>
+            </div>
+          </li>
+          <li>
+            <span class="legend-icon b-blue">💬</span>
+            <div>
+              <strong>Great Communication</strong>
+              <p>Clear, friendly, and quick to reply.</p>
+            </div>
+          </li>
+          <li>
+            <span class="legend-icon b-amber">⏱</span>
+            <div>
+              <strong>On-Time Meetup</strong>
+              <p>Shows up when and where agreed.</p>
+            </div>
+          </li>
+        </ul>
+
+        <button type="button" class="btn-get-verified" onclick="openModal('create-account-modal')">
+          Get Verified &rarr;
+        </button>
+        <p class="badges-footer-note">Build your reputation. Grow your campus stall.</p>
+      </aside>
+
+    </section>
+
+  </main>
+
+  <!-- LOG IN MODAL -->
+  <div id="login-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'login-modal')">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div class="brand-logo small">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+      </div>
+      <h2 class="modal-title">Log in</h2>
+      <p class="modal-subtitle">Log in to your PUP-Up Iskolar account</p>
+
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal('login-modal');">
+        <input type="email" class="modal-input" placeholder="PUP Webmail (e.g. name@iskolarngbayan.pup.edu.ph)" required />
+        <input type="password" class="modal-input" placeholder="Password" required />
+        <button type="submit" class="btn-modal-primary">Continue with webmail</button>
+      </form>
+
+      <p class="modal-switch">
+        Don't have an account yet?
+        <button type="button" class="link-gold" onclick="switchModal('login-modal', 'create-account-modal')">Sign up</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT MODAL -->
+  <div id="create-account-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'create-account-modal')">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <div class="brand-logo small">
+          <img src="images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+          <span>PUP-Up</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('create-account-modal')">&times;</button>
+      </div>
+      <h2 class="modal-title">Create account</h2>
+
+      <form class="modal-form" onsubmit="event.preventDefault(); closeModal('create-account-modal');">
+        <select class="modal-input">
+          <option>Select campus / marketplace</option>
+          <option>PUP Sta. Mesa (Main Campus)</option>
+          <option>PUP CEA / Pureza</option>
+          <option>PUP Hasmin / Valencia</option>
+        </select>
+
+        <div class="verify-row">
+          <input type="email" class="modal-input" placeholder="iskolar@iskolarngbayan.pup.edu.ph" required />
+          <button type="button" class="btn-verify">Verify</button>
+        </div>
+
+        <p class="modal-note">
+          To ensure a safe community, PUP-Up Iskolars verify their email. A verification code will be sent to your inbox.
+        </p>
+
+        <label class="checkbox-row">
+          <input type="checkbox" checked />
+          <span>I agree to receive campus announcements and marketplace updates from PUP-Up</span>
+        </label>
+
+        <button type="submit" class="btn-modal-primary">Sign up</button>
+      </form>
+
+      <p class="modal-switch">
+        Already have an account?
+        <button type="button" class="link-gold" onclick="switchModal('create-account-modal', 'login-modal')">Log in</button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+    function switchModal(fromId, toId) {
+      closeModal(fromId);
+      openModal(toId);
+    }
+  </script>
+
+</body>
+</html>
