@@ -1,0 +1,177 @@
+﻿@using System.Security.Claims
+@model PUPLatagHub.Controllers.SellerProfileViewModel
+@{
+    ViewData["Title"] = $"{Model.Seller.FullName} — Seller Profile";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isOwnProfile = !string.IsNullOrEmpty(currentUserId) && currentUserId == Model.Seller.Id;
+    var activeTab = Context.Request.Query["tab"].ToString();
+    var showReviews = activeTab == "reviews";
+}
+
+<!-- COMPACT SUB-SEARCH BAR -->
+<form class="detail-search-bar" asp-controller="Products" asp-action="Index" method="get">
+    <div class="detail-search-input">
+        <span>🔍</span>
+        <input type="text" name="searchString" placeholder="Search for dorms, books, or items..." aria-label="Search for dorms, books, or items" />
+    </div>
+    <div class="detail-search-loc">
+        <span>📍</span>
+        <input type="text" value="Near PUP Sta. Mesa" readonly aria-label="Location" />
+    </div>
+    <button type="submit" class="btn-search">Search</button>
+</form>
+
+<!-- PROFILE COVER BANNER -->
+<section class="profile-banner">
+    <img src="~/images/seller-banner-fireworks.jpg" alt="Campus fireworks banner" />
+</section>
+
+<!-- SELLER SUMMARY CARD -->
+<section class="seller-summary-card">
+    <div class="seller-summary-left">
+        <img src="~/images/PUPLogo.png" alt="@Model.Seller.FullName" class="profile-avatar-lg" />
+        <div>
+            <div class="profile-name-badge">
+                <h1>@Model.Seller.FullName</h1>
+                @if (Model.Seller.IsTrustedSeller)
+                {
+                    <span class="verified-check" title="Trusted PUP Seller">✓</span>
+                }
+            </div>
+            <p class="verified-seller-link" style="margin:0;">
+                @(Model.Seller.IsTrustedSeller ? "🛡️ Trusted PUP Seller" : "✓ Verified PUP Iskolar")
+                @(!string.IsNullOrWhiteSpace(Model.Seller.CourseYearBlock) ? $" • {Model.Seller.CourseYearBlock}" : "")
+            </p>
+        </div>
+    </div>
+
+    <div class="seller-summary-stats">
+        <div class="stat-box">
+            <span class="stat-main">
+                <span class="star-gold">★</span> @(Model.Reviews.Any() ? Model.AverageRating.ToString("F1") : "New")
+            </span>
+            <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@Model.Seller.Id" asp-route-tab="reviews" class="stat-sub">
+                @Model.Reviews.Count review(s)
+            </a>
+        </div>
+        <div class="stat-box">
+            <span class="stat-main">@Model.CompletedOrdersCount</span>
+            <span class="stat-sub">Completed</span>
+        </div>
+    </div>
+
+    <div class="seller-summary-actions">
+        @if (isOwnProfile)
+        {
+            <a asp-controller="Products" asp-action="Create" class="btn-follow" style="text-decoration:none;">+ Sell Item</a>
+            <a asp-controller="PreOrders" asp-action="Index" class="btn-follow" style="text-decoration:none;">Orders</a>
+        }
+        else
+        {
+            <a asp-controller="Leaderboard" asp-action="Index" class="btn-follow" style="text-decoration:none;">Leaderboard</a>
+        }
+    </div>
+</section>
+
+<!-- PROFILE NAVIGATION TABS -->
+<nav class="profile-tabs" aria-label="Seller Profile Sections">
+    <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@Model.Seller.Id"
+       class="profile-tab @(!showReviews ? "active" : "")">
+        Listings (@Model.Products.Count)
+    </a>
+    <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@Model.Seller.Id" asp-route-tab="reviews"
+       class="profile-tab @(showReviews ? "active" : "")">
+        Reviews (@Model.Reviews.Count)
+    </a>
+</nav>
+
+@if (!showReviews)
+{
+    <!-- LISTINGS CONTAINER -->
+    <section class="seller-listings-panel">
+        <div class="seller-listings-toolbar">
+            <h2>Listings (@Model.Products.Count)</h2>
+            @if (isOwnProfile)
+            {
+                <div class="seller-toolbar-right">
+                    <a asp-controller="Products" asp-action="Create" class="btn-filters" style="text-decoration:none;">+ Add Listing</a>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <div style="text-align:center; padding: 36px 16px; opacity:0.8;">
+                <p>No active listings posted by this stall yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="seller-grid">
+                @foreach (var item in Model.Products)
+                {
+                    var imgSrc = string.IsNullOrWhiteSpace(item.ImageUrl)
+                        ? Url.Content("~/images/PUP-Up Logo.png")
+                        : (item.ImageUrl.StartsWith("http") || item.ImageUrl.StartsWith("/")
+                            ? item.ImageUrl
+                            : Url.Content("~/images/" + item.ImageUrl));
+
+                    <article class="seller-listing-card">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-thumb-link">
+                            <img src="@imgSrc" alt="@item.Name" />
+                            @if (item.StockQuantity <= 0)
+                            {
+                                <span class="sold-badge">SOLD</span>
+                            }
+                            else if (item.IsPreSale)
+                            {
+                                <span class="sold-badge" style="background:#d4af37; color:#111;">PRE-ORDER</span>
+                            }
+                        </a>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-item-title">@item.Name</a>
+                        <p class="seller-item-price">PHP @item.Price.ToString("N2")</p>
+                        <p class="seller-item-cond">@(item.IsPreSale ? "Pre-Sale" : "On-Hand") • @item.StockQuantity left</p>
+                        <p class="seller-item-likes">★ @item.Reviews.Count review(s)</p>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}
+else
+{
+    <!-- REVIEWS CONTAINER -->
+    <section class="seller-listings-panel">
+        <div class="seller-listings-toolbar">
+            <h2>Buyer Reviews (@Model.Reviews.Count)</h2>
+        </div>
+
+        @if (!Model.Reviews.Any())
+        {
+            <div style="text-align:center; padding: 36px 16px; opacity:0.8;">
+                <p>No reviews received yet.</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:14px;">
+                @foreach (var review in Model.Reviews)
+                {
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <div>
+                                <strong>@(review.Student?.FullName ?? "PUP Iskolar")</strong>
+                                <span style="font-size:0.82rem; opacity:0.7; margin-left:8px;">
+                                    on <a asp-controller="Products" asp-action="Details" asp-route-id="@review.ProductId" class="link-gold">@(review.Product?.Name ?? "Item")</a>
+                                </span>
+                            </div>
+                            <span style="color:#f5d061; font-weight:700;">@review.Rating ★</span>
+                        </div>
+                        <p style="margin:0 0 8px 0; line-height:1.5;">@review.Comment</p>
+                        <span style="font-size:0.78rem; opacity:0.65;">@review.CreatedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}

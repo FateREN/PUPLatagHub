@@ -1,0 +1,225 @@
+﻿@using System.Security.Claims
+@model PUPLatagHub.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isOwner = !string.IsNullOrEmpty(currentUserId) && currentUserId == Model.SellerId;
+    var reviews = Model.Reviews?.OrderByDescending(r => r.CreatedAt).ToList() ?? new List<PUPLatagHub.Models.Review>();
+    var avgRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
+
+    var imgSrc = string.IsNullOrWhiteSpace(Model.ImageUrl)
+        ? Url.Content("~/images/PUP-Up Logo.png")
+        : (Model.ImageUrl.StartsWith("http") || Model.ImageUrl.StartsWith("/")
+            ? Model.ImageUrl
+            : Url.Content("~/images/" + Model.ImageUrl));
+}
+
+<!-- BREADCRUMB -->
+<nav class="breadcrumb-nav" aria-label="Breadcrumb" style="margin-top: 20px;">
+    <a asp-controller="Home" asp-action="Index">Home</a>
+    <span>›</span>
+    <a asp-controller="Products" asp-action="Index">Marketplace</a>
+    <span>›</span>
+    <span class="breadcrumb-current">@Model.Name</span>
+</nav>
+
+@if (TempData["Error"] != null)
+{
+    <div style="background: rgba(220, 38, 38, 0.15); border: 1px solid #dc2626; color: #fca5a5; padding: 12px 16px; border-radius: 10px; margin-top: 16px;">
+        @TempData["Error"]
+    </div>
+}
+
+<!-- PRODUCT PHOTO -->
+<section class="gallery-grid" aria-label="Listing Photos" style="grid-template-columns: 1fr;">
+    <div class="gallery-item" style="max-height: 420px;">
+        <img src="@imgSrc" alt="@Model.Name" style="object-fit: contain; width: 100%; height: 100%;" />
+    </div>
+</section>
+
+<!-- TWO-COLUMN LISTING BODY -->
+<section class="detail-body-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="detail-main-col">
+        <h1 class="detail-title">@Model.Name</h1>
+        <p class="detail-price">PHP @Model.Price.ToString("N2")</p>
+
+        <div class="detail-highlights">
+            <span>@(Model.IsPreSale ? "🗓️ Pre-Order / Pre-Sale" : "⚡ On-Hand Item")</span>
+            <span>📦 @Model.StockQuantity in stock</span>
+            @if (Model.CampusEvent != null)
+            {
+                <span>🎪 Event: @Model.CampusEvent.Title</span>
+            }
+        </div>
+
+        <hr class="detail-divider" />
+
+        <div class="detail-section">
+            <h2>Availability Status</h2>
+            <p class="status-highlight">@(Model.StockQuantity > 0 ? "Available" : "Out of Stock")</p>
+            <p class="status-subtext">
+                @(Model.IsPreSale
+                    ? "Reserve your slot now via Pre-Order before the campus latag date."
+                    : "Ready for campus meetup at PUP Sta. Mesa.")
+            </p>
+        </div>
+
+        <hr class="detail-divider" />
+
+        <div class="detail-section">
+            <h2>Description</h2>
+            <p style="line-height: 1.6; margin-bottom: 20px;">@Model.Description</p>
+
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <span class="spec-label">Listing Type</span>
+                    <span class="spec-value">@(Model.IsPreSale ? "Pre-Order" : "On-Hand")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Available Stock</span>
+                    <span class="spec-value">@Model.StockQuantity unit(s)</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Seller Block</span>
+                    <span class="spec-value">@(Model.Seller?.CourseYearBlock ?? "PUP Sta. Mesa")</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Rating</span>
+                    <span class="spec-value">
+                        @(reviews.Any() ? $"{avgRating:F1} ★ ({reviews.Count})" : "No reviews yet")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <hr class="detail-divider" />
+
+        <!-- REVIEWS SECTION -->
+        <div class="detail-section">
+            <h2>Buyer Reviews (@reviews.Count)</h2>
+
+            @if (User.Identity?.IsAuthenticated == true && !isOwner)
+            {
+                <form asp-controller="Reviews" asp-action="Create" method="post" style="background: rgba(255,255,255,0.04); padding: 16px; border-radius: 12px; margin-bottom: 20px; display:flex; flex-direction:column; gap:10px;">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <label style="font-size:0.88rem; font-weight:600;">Your Rating:</label>
+                        <select name="rating" class="modal-input" style="max-width: 180px; margin:0;" required>
+                            <option value="5">★★★★★ (5 - Excellent)</option>
+                            <option value="4">★★★★☆ (4 - Good)</option>
+                            <option value="3">★★★☆☆ (3 - Okay)</option>
+                            <option value="2">★★☆☆☆ (2 - Fair)</option>
+                            <option value="1">★☆☆☆☆ (1 - Poor)</option>
+                        </select>
+                    </div>
+                    <textarea name="comment" class="modal-input" rows="2" placeholder="Share your meetup or product experience with fellow Iskolars..." required></textarea>
+                    <button type="submit" class="btn-seller-chat" style="align-self:flex-start; padding: 8px 18px;">Post Review</button>
+                </form>
+            }
+
+            @if (!reviews.Any())
+            {
+                <p style="opacity:0.75;">No reviews yet for this listing.</p>
+            }
+            else
+            {
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    @foreach (var review in reviews)
+                    {
+                        var isReviewAuthor = !string.IsNullOrEmpty(currentUserId) && review.StudentId == currentUserId;
+                        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <div>
+                                    <strong>@(review.Student?.FullName ?? "PUP Iskolar")</strong>
+                                    <span style="font-size:0.8rem; opacity:0.7; margin-left:6px;">@(review.Student?.CourseYearBlock ?? "")</span>
+                                </div>
+                                <span style="color:#f5d061; font-weight:700;">@review.Rating ★</span>
+                            </div>
+                            <p style="margin:0 0 8px 0; line-height:1.5;">@review.Comment</p>
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; opacity:0.65;">
+                                <span>@review.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                @if (isReviewAuthor)
+                                {
+                                    <form asp-controller="Reviews" asp-action="Delete" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <button type="submit" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-size:0.8rem;">Delete</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: SELLER CARD & PRE-ORDER FORM -->
+    <aside class="detail-sidebar-col">
+        <div class="seller-card">
+            <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@Model.SellerId" class="seller-card-header">
+                <img src="~/images/PUPLogo.png" alt="@(Model.Seller?.FullName ?? "Seller")" class="seller-card-avatar" />
+                <div>
+                    <div class="seller-card-name-row">
+                        <span class="seller-card-name">@(Model.Seller?.FullName ?? "PUP Seller")</span>
+                    </div>
+                    <p class="seller-card-rating">
+                        @(Model.Seller?.IsTrustedSeller == true ? "🛡️ Trusted PUP Seller" : "✓ Verified PUP Iskolar") • @(Model.Seller?.CourseYearBlock ?? "")
+                    </p>
+                </div>
+            </a>
+
+            @if (isOwner)
+            {
+                <div style="display:flex; gap:10px; margin-top: 12px;">
+                    <a asp-controller="Products" asp-action="Edit" asp-route-id="@Model.Id" class="btn-seller-chat" style="text-align:center; text-decoration:none;">Edit Listing</a>
+                    <a asp-controller="Products" asp-action="Delete" asp-route-id="@Model.Id" class="btn-make-offer" style="text-align:center; text-decoration:none;">Delete</a>
+                </div>
+                <div style="margin-top: 10px;">
+                    <a asp-controller="PreOrders" asp-action="Index" class="btn-make-offer" style="display:block; text-align:center; text-decoration:none;">Manage Incoming Orders</a>
+                </div>
+            }
+            else if (Model.StockQuantity > 0)
+            {
+                <hr class="seller-card-divider" />
+                <p class="offer-label">Reserve this item for campus pickup:</p>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="PreOrders" asp-action="Create" method="post" style="display:flex; flex-direction:column; gap:10px;">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+
+                        <label style="font-size:0.82rem; opacity:0.85;">Quantity (Max: @Model.StockQuantity)</label>
+                        <input type="number" name="quantity" value="1" min="1" max="@Model.StockQuantity" class="modal-input" required />
+
+                        <label style="font-size:0.82rem; opacity:0.85;">PUP Meetup / Pickup Spot</label>
+                        <select name="pickupLocation" class="modal-input" required>
+                            <option value="PUP Lagoon (Latag Area)">PUP Lagoon (Latag Area)</option>
+                            <option value="Main Building Lobby">Main Building Lobby</option>
+                            <option value="Teresa St. Entrance">Teresa St. Entrance</option>
+                            <option value="CEA / Pureza Campus">CEA / Pureza Campus</option>
+                            <option value="Hasmin / Valencia Campus">Hasmin / Valencia Campus</option>
+                        </select>
+
+                        <button type="submit" class="btn-seller-chat" style="margin-top:4px;">
+                            Confirm Pre-Order
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn-seller-chat" style="display:block; text-align:center; text-decoration:none;">
+                        Log in to Pre-Order
+                    </a>
+                }
+            }
+            else
+            {
+                <hr class="seller-card-divider" />
+                <p class="offer-label" style="color:#ff6b6b;">Currently out of stock.</p>
+            }
+        </div>
+    </aside>
+
+</section>

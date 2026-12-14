@@ -1,0 +1,61 @@
+﻿@model PUPLatagHub.Models.Product
+@{
+    ViewData["Title"] = "Edit Listing";
+}
+
+<div style="display:flex; justify-content:center; padding: 36px 16px;">
+    <div class="modal-card" style="max-width: 540px; width: 100%;">
+        <div class="modal-top-bar">
+            <div class="brand-logo small">
+                <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                <span>PUP-Up Latag</span>
+            </div>
+        </div>
+        <h2 class="modal-title">Edit Listing</h2>
+        <p class="modal-subtitle">Update your item details, price, or stock</p>
+
+        <form class="modal-form" asp-controller="Products" asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" style="color:#ff6b6b; font-size:0.875rem;"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <input asp-for="Name" class="modal-input" placeholder="Item Name" required />
+            <span asp-validation-for="Name" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <textarea asp-for="Description" class="modal-input" rows="3" placeholder="Description, condition, meetup spot..." required></textarea>
+            <span asp-validation-for="Description" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <input asp-for="Price" type="number" step="0.01" min="1" max="100000" class="modal-input" placeholder="Price (PHP)" required />
+                    <span asp-validation-for="Price" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+                <div>
+                    <input asp-for="StockQuantity" type="number" min="0" max="10000" class="modal-input" placeholder="Stock Quantity" required />
+                    <span asp-validation-for="StockQuantity" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+            </div>
+
+            <input asp-for="ImageUrl" class="modal-input" placeholder="Image filename in wwwroot/images (e.g. seller-calculator.jpg)" />
+            <span asp-validation-for="ImageUrl" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <select asp-for="CampusEventId" asp-items="ViewBag.CampusEventId" class="modal-input">
+                <option value="">-- Optional: Link to a Campus Event --</option>
+            </select>
+
+            <label class="checkbox-row">
+                <input asp-for="IsPreSale" />
+                <span>Available for Pre-Order / Pre-Sale</span>
+            </label>
+
+            <button type="submit" class="btn-modal-primary">Save Changes</button>
+        </form>
+
+        <p class="modal-switch">
+            <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="link-gold">← Cancel</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

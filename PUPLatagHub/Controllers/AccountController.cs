@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PUPLatagHub.Data;
 using PUPLatagHub.Models;
 using PUPLatagHub.Services;
 
@@ -12,15 +14,18 @@ namespace PUPLatagHub.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly EmailService _emailService;
+        private readonly ApplicationDbContext _context;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            EmailService emailService)
+            EmailService emailService,
+            ApplicationDbContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _emailService = emailService;
+            _context = context;
         }
 
         // 1. REGISTER
@@ -109,7 +114,7 @@ namespace PUPLatagHub.Controllers
             await _userManager.UpdateAsync(user);
 
             await _signInManager.SignInAsync(user, isPersistent: false);
-            return RedirectToAction("Index", "Products");
+            return RedirectToAction("Index", "Home");
         }
 
         // 3. LOGIN
@@ -144,7 +149,7 @@ namespace PUPLatagHub.Controllers
                 user, model.Password, model.RememberMe, lockoutOnFailure: false);
 
             if (result.Succeeded)
-                return RedirectToAction("Index", "Products");
+                return RedirectToAction("Index", "Home");
 
             ModelState.AddModelError(string.Empty, "Invalid PUP Webmail or password.");
             return View(model);
@@ -156,8 +161,67 @@ namespace PUPLatagHub.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Index", "Products");
+            return RedirectToAction("Index", "Home");
         }
+
+        // 5. SELLER PROFILE
+        [HttpGet]
+        public async Task<IActionResult> SellerProfile(string? sellerId)
+        {
+            var targetUserId = string.IsNullOrWhiteSpace(sellerId)
+                ? User.FindFirstValue(ClaimTypes.NameIdentifier)
+                : sellerId;
+
+            if (string.IsNullOrWhiteSpace(targetUserId))
+                return RedirectToAction(nameof(Login));
+
+            var seller = await _userManager.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == targetUserId);
+
+            if (seller == null)
+                return NotFound();
+
+            var products = await _context.Products
+                .AsNoTracking()
+                .Include(p => p.Reviews)
+                .Include(p => p.CampusEvent)
+                .Where(p => p.SellerId == seller.Id)
+                .OrderByDescending(p => p.Id)
+                .ToListAsync();
+
+            var reviews = await _context.Reviews
+                .AsNoTracking()
+                .Include(r => r.Student)
+                .Include(r => r.Product)
+                .Where(r => r.Product!.SellerId == seller.Id)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            int completedOrders = await _context.PreOrders
+                .AsNoTracking()
+                .CountAsync(po => po.Product!.SellerId == seller.Id && po.Status == "Completed");
+
+            var model = new SellerProfileViewModel
+            {
+                Seller = seller,
+                Products = products,
+                Reviews = reviews,
+                CompletedOrdersCount = completedOrders,
+                AverageRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0
+            };
+
+            return View(model);
+        }
+    }
+
+    public class SellerProfileViewModel
+    {
+        public ApplicationUser Seller { get; set; } = new();
+        public List<Product> Products { get; set; } = new();
+        public List<Review> Reviews { get; set; } = new();
+        public int CompletedOrdersCount { get; set; }
+        public double AverageRating { get; set; }
     }
 
     public class RegisterViewModel

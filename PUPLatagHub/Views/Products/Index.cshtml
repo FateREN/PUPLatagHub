@@ -1,0 +1,87 @@
+﻿@model IEnumerable<PUPLatagHub.Models.Product>
+@{
+    ViewData["Title"] = "Marketplace";
+    var currentSearch = Context.Request.Query["searchString"].ToString();
+    var preSaleOnly = Context.Request.Query["preSaleOnly"].ToString() == "true";
+}
+
+<!-- SEARCH BAR -->
+<form class="detail-search-bar" asp-controller="Products" asp-action="Index" method="get">
+    <div class="detail-search-input">
+        <span>🔍</span>
+        <input type="text" name="searchString" value="@currentSearch" placeholder="Search for dorms, books, food, or items..." aria-label="Search listings" />
+    </div>
+    <div class="detail-search-loc">
+        <span>📍</span>
+        <input type="text" value="PUP Sta. Mesa" readonly aria-label="Location" />
+    </div>
+    <button type="submit" class="btn-search">Search</button>
+</form>
+
+<!-- FILTER PILLS & SELL ACTION -->
+<div class="reviews-filter-bar" style="margin-bottom: 20px;">
+    <div class="filter-pills no-margin">
+        <a asp-controller="Products" asp-action="Index" class="pill @(!preSaleOnly ? "active" : "")" style="text-decoration:none;">All Listings</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-preSaleOnly="true" class="pill @(preSaleOnly ? "active" : "")" style="text-decoration:none;">Pre-Order / Pre-Sale</a>
+    </div>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Products" asp-action="Create" class="btn-search" style="text-decoration:none;">+ Sell Item</a>
+    }
+</div>
+
+<!-- PRODUCT GRID -->
+<section class="seller-listings-panel">
+    <div class="seller-listings-toolbar">
+        <h2>Campus Listings (@Model.Count())</h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div style="text-align:center; padding: 48px 16px;">
+            <p style="font-size:1.1rem; font-weight:600; margin-bottom:8px;">No listings found yet.</p>
+            <p style="opacity:0.75; margin-bottom:20px;">Be the first Iskolar to post an item in this category!</p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Products" asp-action="Create" class="btn-search" style="text-decoration:none;">Post First Listing</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="seller-grid">
+            @foreach (var item in Model)
+            {
+                var imgSrc = string.IsNullOrWhiteSpace(item.ImageUrl)
+                    ? Url.Content("~/images/PUP-Up Logo.png")
+                    : (item.ImageUrl.StartsWith("http") || item.ImageUrl.StartsWith("/")
+                        ? item.ImageUrl
+                        : Url.Content("~/images/" + item.ImageUrl));
+
+                <article class="seller-listing-card">
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-thumb-link">
+                        <img src="@imgSrc" alt="@item.Name" />
+                        @if (item.StockQuantity <= 0)
+                        {
+                            <span class="sold-badge">SOLD OUT</span>
+                        }
+                        else if (item.IsPreSale)
+                        {
+                            <span class="sold-badge" style="background:#d4af37; color:#111;">PRE-ORDER</span>
+                        }
+                    </a>
+
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-item-title">@item.Name</a>
+                    <p class="seller-item-price">PHP @item.Price.ToString("N2")</p>
+                    <p class="seller-item-cond">
+                        @(item.IsPreSale ? "Pre-Sale" : "On-Hand") • @item.StockQuantity left
+                    </p>
+                    <p class="seller-item-likes">
+                        By @(item.Seller?.FullName ?? "PUP Iskolar") • ★ @item.Reviews.Count review(s)
+                    </p>
+                </article>
+            }
+        </div>
+    }
+</section>

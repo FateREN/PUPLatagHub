@@ -1,0 +1,274 @@
+﻿@model List<PUPLatagHub.Services.SellerLeaderboardEntry>
+@{
+    ViewData["Title"] = "Seller Leaderboard";
+    var sellers = Model ?? new List<PUPLatagHub.Services.SellerLeaderboardEntry>();
+    var first = sellers.ElementAtOrDefault(0);
+    var second = sellers.ElementAtOrDefault(1);
+    var third = sellers.ElementAtOrDefault(2);
+    var standouts = sellers.Skip(3).Take(7).ToList();
+}
+
+<div class="leaderboard-page">
+
+    <!-- LEADERBOARD HEADER & FILTERS -->
+    <section class="lb-hero-header">
+        <div>
+            <p class="lb-eyebrow">THE BEST OF OUR CAMPUS</p>
+            <h1 class="lb-title">Seller Leaderboard</h1>
+            <p class="lb-subtitle">Top-rated &amp; verified Iskolar sellers at PUP Lagoon-Latag</p>
+        </div>
+
+        <div class="lb-header-right">
+            <div class="lb-timeframe-pills">
+                <a asp-controller="Leaderboard" asp-action="Index" class="lb-pill active" style="text-decoration:none;">This Week</a>
+                <a asp-controller="Products" asp-action="Index" class="lb-pill" style="text-decoration:none;">Browse Stalls</a>
+            </div>
+            <p class="lb-tagline">A little campus love, earned one order at a time.</p>
+        </div>
+    </section>
+
+    <!-- TOP 3 PODIUM CARDS -->
+    @if (!sellers.Any())
+    {
+        <section class="podium-grid" style="grid-template-columns: 1fr;" aria-label="Top Sellers Empty State">
+            <article class="podium-card podium-first" style="padding: 40px 24px;">
+                <p class="podium-rank-label gold-label">👑 WEEKLY LEADERBOARD</p>
+                <h2 class="podium-name" style="margin-top:8px;">No completed orders yet this week</h2>
+                <p class="podium-meta">
+                    Rankings update automatically as campus sellers complete pre-orders from Monday to Sunday.
+                </p>
+                <div style="display:flex; gap:12px; justify-content:center; margin-top:16px;">
+                    <a asp-controller="Products" asp-action="Index" class="btn-visit-stall first-stall-btn">Browse Marketplace ↗</a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Products" asp-action="Create" class="btn-visit-stall">Post a Listing</a>
+                    }
+                </div>
+            </article>
+        </section>
+    }
+    else
+    {
+        <section class="podium-grid" aria-label="Top 3 Sellers">
+            <!-- #2 -->
+            @if (second != null)
+            {
+                <article class="podium-card">
+                    <p class="podium-rank-label">#2 &bull; CAMPUS FAVORITE</p>
+                    <img src="~/images/PUPLogo.png" alt="@second.FullName" class="podium-avatar" />
+                    <h2 class="podium-name">@second.FullName</h2>
+                    <p class="podium-meta">
+                        <strong>PHP @second.WeeklyRevenue.ToString("N0")</strong> &bull; <strong>@second.CompletedOrders</strong> completed order(s)
+                    </p>
+                    <div class="podium-tags">
+                        @if (second.IsTrustedSeller)
+                        {
+                            <span class="podium-tag">✓ Trusted Seller</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(second.CourseYearBlock))
+                        {
+                            <span class="podium-tag">@second.CourseYearBlock</span>
+                        }
+                        <span class="podium-tag">@second.WeeklyItemsSold item(s) sold</span>
+                    </div>
+                    <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@second.SellerId" class="btn-visit-stall">Visit Stall ↗</a>
+                </article>
+            }
+
+            <!-- #1 -->
+            @if (first != null)
+            {
+                <article class="podium-card podium-first">
+                    <p class="podium-rank-label gold-label">👑 #1 &bull; SELLER OF THE WEEK</p>
+                    <img src="~/images/PUPLogo.png" alt="@first.FullName" class="podium-avatar first-avatar" />
+                    <h2 class="podium-name">@first.FullName</h2>
+                    <p class="podium-meta">
+                        <strong>PHP @first.WeeklyRevenue.ToString("N0")</strong> &bull; <strong>@first.CompletedOrders</strong> completed order(s)
+                    </p>
+                    <div class="podium-tags">
+                        @if (first.IsTrustedSeller)
+                        {
+                            <span class="podium-tag">✓ Trusted Seller</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(first.CourseYearBlock))
+                        {
+                            <span class="podium-tag">@first.CourseYearBlock</span>
+                        }
+                        <span class="podium-tag">@first.WeeklyItemsSold item(s) sold</span>
+                    </div>
+                    <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@first.SellerId" class="btn-visit-stall first-stall-btn">Visit Stall ↗</a>
+                </article>
+            }
+
+            <!-- #3 -->
+            @if (third != null)
+            {
+                <article class="podium-card">
+                    <p class="podium-rank-label">#3 &bull; RISING STAR</p>
+                    <img src="~/images/PUPLogo.png" alt="@third.FullName" class="podium-avatar" />
+                    <h2 class="podium-name">@third.FullName</h2>
+                    <p class="podium-meta">
+                        <strong>PHP @third.WeeklyRevenue.ToString("N0")</strong> &bull; <strong>@third.CompletedOrders</strong> completed order(s)
+                    </p>
+                    <div class="podium-tags">
+                        @if (third.IsTrustedSeller)
+                        {
+                            <span class="podium-tag">✓ Trusted Seller</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(third.CourseYearBlock))
+                        {
+                            <span class="podium-tag">@third.CourseYearBlock</span>
+                        }
+                        <span class="podium-tag">@third.WeeklyItemsSold item(s) sold</span>
+                    </div>
+                    <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@third.SellerId" class="btn-visit-stall">Visit Stall ↗</a>
+                </article>
+            }
+        </section>
+    }
+
+    <!-- BOTTOM SPLIT: STANDOUTS TABLE (4-10) & TRUSTED SELLER BADGES -->
+    <section class="lb-bottom-grid">
+
+        <!-- LEFT: RANKS 4-10 -->
+        <div class="standouts-panel">
+            <div class="standouts-header">
+                <div class="standouts-title-wrap">
+                    <h2>More campus standouts</h2>
+                    <span class="standouts-range">4–10</span>
+                </div>
+                <span class="standouts-period">THIS WEEK</span>
+            </div>
+
+            <div class="standouts-table-wrap">
+                <table class="standouts-table">
+                    <thead>
+                        <tr>
+                            <th>RANK</th>
+                            <th>SELLER</th>
+                            <th>BLOCK</th>
+                            <th>REVENUE</th>
+                            <th>ITEMS SOLD</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!standouts.Any())
+                        {
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding: 28px 16px; opacity:0.75;">
+                                    Ranks 4–10 will appear here as more Iskolar stalls complete weekly orders.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var seller in standouts)
+                            {
+                                <tr>
+                                    <td class="rank-num">@seller.Rank.ToString("D2")</td>
+                                    <td>
+                                        <div class="lb-seller-cell">
+                                            <img src="~/images/PUPLogo.png" alt="@seller.FullName" class="lb-row-avatar" />
+                                            <div>
+                                                <div class="lb-row-name">
+                                                    @seller.FullName
+                                                    @if (seller.IsTrustedSeller)
+                                                    {
+                                                        <span class="verified-check-sm">✓</span>
+                                                    }
+                                                </div>
+                                                <div class="lb-row-orders">@seller.CompletedOrders completed order(s)</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="lb-cat-pill">
+                                            @(string.IsNullOrWhiteSpace(seller.CourseYearBlock) ? "PUP Iskolar" : seller.CourseYearBlock)
+                                        </span>
+                                    </td>
+                                    <td class="lb-rating-cell">PHP @seller.WeeklyRevenue.ToString("N0")</td>
+                                    <td>@seller.WeeklyItemsSold sold</td>
+                                    <td class="lb-action-cell">
+                                        <a asp-controller="Account" asp-action="SellerProfile" asp-route-sellerId="@seller.SellerId" class="btn-view-profile">View Profile</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="standouts-footnote">🛡️ Ranked automatically by weekly completed order revenue and items sold.</p>
+        </div>
+
+        <!-- RIGHT: TRUSTED SELLER BADGES -->
+        <aside class="badges-panel">
+            <h2 class="badges-heading"><span class="gold-shield">🛡️</span> Trusted Seller Badges</h2>
+            <p class="badges-sub">Small badges. Big peace of mind.</p>
+            <p class="badges-desc">Earn the Verified Trusted Seller badge with 10+ completed items sold, 3+ reviews, and a 4.5★+ rating.</p>
+
+            <div class="featured-verified-box">
+                <span class="verified-gold-circle">✓</span>
+                <div>
+                    <div class="featured-verified-title">Verified PUP Seller</div>
+                    <div class="featured-verified-sub">Trusted by Isko and Iska</div>
+                </div>
+            </div>
+
+            <ul class="badge-legend-list">
+                <li>
+                    <span class="legend-icon b-purple">✦</span>
+                    <div>
+                        <strong>Unique Listings</strong>
+                        <p>Finds you won't see in every stall.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="legend-icon b-pink">♡</span>
+                    <div>
+                        <strong>Above and Beyond</strong>
+                        <p>A little extra care in every order.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="legend-icon b-emerald">✿</span>
+                    <div>
+                        <strong>Value for Money</strong>
+                        <p>Student-friendly prices, worth it finds.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="legend-icon b-blue">💬</span>
+                    <div>
+                        <strong>Great Communication</strong>
+                        <p>Clear, friendly, and quick to reply.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="legend-icon b-amber">⏱</span>
+                    <div>
+                        <strong>On-Time Meetup</strong>
+                        <p>Shows up when and where agreed.</p>
+                    </div>
+                </li>
+            </ul>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Products" asp-action="Create" class="btn-get-verified" style="display:block; text-align:center; text-decoration:none;">
+                    Start Selling &rarr;
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn-get-verified" style="display:block; text-align:center; text-decoration:none;">
+                    Get Verified &rarr;
+                </a>
+            }
+            <p class="badges-footer-note">Build your reputation. Grow your campus stall.</p>
+        </aside>
+
+    </section>
+
+</div>

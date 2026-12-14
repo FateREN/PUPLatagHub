@@ -1,0 +1,42 @@
+﻿@model PUPLatagHub.Models.Product
+@{
+    ViewData["Title"] = "Delete Listing";
+    var imgSrc = string.IsNullOrWhiteSpace(Model.ImageUrl)
+        ? Url.Content("~/images/PUP-Up Logo.png")
+        : (Model.ImageUrl.StartsWith("http") || Model.ImageUrl.StartsWith("/")
+            ? Model.ImageUrl
+            : Url.Content("~/images/" + Model.ImageUrl));
+}
+
+<div style="display:flex; justify-content:center; padding: 36px 16px;">
+    <div class="modal-card" style="max-width: 500px; width: 100%;">
+        <div class="modal-top-bar">
+            <div class="brand-logo small">
+                <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                <span>PUP-Up Latag</span>
+            </div>
+        </div>
+        <h2 class="modal-title">Delete Listing?</h2>
+        <p class="modal-subtitle">This will permanently remove your item from the marketplace.</p>
+
+        <div style="display:flex; gap:14px; align-items:center; padding:14px; border-radius:12px; background:rgba(255,255,255,0.04); margin-bottom:20px;">
+            <img src="@imgSrc" alt="@Model.Name" style="width:72px; height:72px; object-fit:cover; border-radius:10px;" />
+            <div>
+                <p style="font-weight:700; margin:0 0 4px 0;">@Model.Name</p>
+                <p style="color:#d4af37; font-weight:600; margin:0 0 4px 0;">PHP @Model.Price.ToString("N2")</p>
+                <p style="font-size:0.85rem; opacity:0.75; margin:0;">Stock: @Model.StockQuantity left</p>
+            </div>
+        </div>
+
+        <form asp-controller="Products" asp-action="Delete" method="post" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn-modal-primary" style="background:#dc2626; color:#ffffff;">
+                Yes, Delete Listing
+            </button>
+        </form>
+
+        <p class="modal-switch">
+            <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="link-gold">Cancel and go back</a>
+        </p>
+    </div>
+</div>

@@ -1,51 +1,145 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PUPLatagHub</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PUPLatagHub.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - PUP-Up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PUPLatagHub</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="navbar-wrapper">
+        <div class="container navbar-row">
+            <nav class="nav-pill nav-left">
+                <a asp-controller="Home" asp-action="Index" class="brand-logo">
+                    <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                    <span>PUP-Up</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Gadgets">Gadgets</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Food">Food</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Books">Books</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Uniform">Uniform</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Services">Services</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Accessories">Accessories</a></li>
+                    <li><a asp-controller="Products" asp-action="Index">All Categories</a></li>
+                    <li><a asp-controller="Leaderboard" asp-action="Index" class="nav-gold">Leaderboards</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-pill nav-right">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Account" asp-action="SellerProfile" class="nav-action-btn" style="text-decoration:none;">
+                        @User.Identity.Name
+                    </a>
+                    <a asp-controller="Products" asp-action="Create" class="nav-action-btn nav-gold" style="text-decoration:none;">
+                        Sell
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline; margin:0;">
+                        <button type="submit" class="nav-action-btn">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="nav-action-btn" onclick="openModal('create-account-modal')">Register</button>
+                    <button type="button" class="nav-action-btn" onclick="openModal('login-modal')">Log in</button>
+                    <button type="button" class="nav-action-btn nav-gold" onclick="openModal('login-modal')">Sell</button>
+                }
             </div>
-        </nav>
+        </div>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+    <main class="container">
+        @RenderBody()
+    </main>
+
+    <!-- LOG IN MODAL -->
+    <div id="login-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'login-modal')">
+        <div class="modal-card">
+            <div class="modal-top-bar">
+                <div class="brand-logo small">
+                    <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                    <span>PUP-Up</span>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+            </div>
+            <h2 class="modal-title">Log in</h2>
+            <p class="modal-subtitle">Log in to your PUP-Up Iskolar account</p>
+
+            <form class="modal-form" asp-controller="Account" asp-action="Login" method="post">
+                <input type="email" name="PupWebmail" class="modal-input" placeholder="PUP Webmail (e.g. name@iskolarngbayan.pup.edu.ph)" required />
+                <input type="password" name="Password" class="modal-input" placeholder="Password" required />
+                <label class="checkbox-row">
+                    <input type="checkbox" name="RememberMe" value="true" />
+                    <span>Remember me on this device</span>
+                </label>
+                <button type="submit" class="btn-modal-primary">Continue with webmail</button>
+            </form>
+
+            <p class="modal-switch">
+                Don't have an account yet?
+                <button type="button" class="link-gold" onclick="switchModal('login-modal', 'create-account-modal')">Sign up</button>
+            </p>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PUPLatagHub - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <!-- CREATE ACCOUNT MODAL -->
+    <div id="create-account-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'create-account-modal')">
+        <div class="modal-card">
+            <div class="modal-top-bar">
+                <div class="brand-logo small">
+                    <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                    <span>PUP-Up</span>
+                </div>
+                <button type="button" class="modal-close" onclick="closeModal('create-account-modal')">&times;</button>
+            </div>
+            <h2 class="modal-title">Create account</h2>
+
+            <form class="modal-form" asp-controller="Account" asp-action="Register" method="post">
+                <input type="text" name="FullName" class="modal-input" placeholder="Full Name (e.g. Juan Dela Cruz)" maxlength="100" required />
+                <input type="text" name="CourseYearBlock" class="modal-input" placeholder="Course, Year & Block (e.g. BSCS 2-5)" maxlength="30" required />
+                <input type="text" name="StudentNumber" class="modal-input" placeholder="Student Number (e.g. 2024-00001-MN-0)" maxlength="25" required />
+                <input type="email" name="PupWebmail" class="modal-input" placeholder="iskolar@iskolarngbayan.pup.edu.ph" required />
+                <input type="password" name="Password" class="modal-input" placeholder="Password (min. 6 characters)" minlength="6" required />
+                <input type="password" name="ConfirmPassword" class="modal-input" placeholder="Confirm Password" minlength="6" required />
+
+                <p class="modal-note">
+                    After clicking Sign up, a 6-digit verification code will be sent to your PUP Webmail (expires in 1 minute).
+                </p>
+
+                <button type="submit" class="btn-modal-primary">Sign up</button>
+            </form>
+
+            <p class="modal-switch">
+                Already have an account?
+                <button type="button" class="link-gold" onclick="switchModal('create-account-modal', 'login-modal')">Log in</button>
+            </p>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    </div>
+
+    <script>
+                    function openModal(id) {
+                    document.getElementById(id).classList.add('open');
+                }
+                function closeModal(id) {
+                    document.getElementById(id).classList.remove('open');
+                    }
+                function closeModalOnBackdrop(event, id) {
+                    if (event.target.id === id) {
+                        closeModal(id);
+                    }
+        }
+          function switchModal(fromId, toId) {
+            closeModal(fromId);
+            openModal(toId);
+                }
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
