@@ -1,0 +1,79 @@
+﻿@model PUPLatagHub.Models.CampusEvent
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="leaderboard-page">
+
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb" style="margin-bottom: 18px;">
+        <a asp-controller="Home" asp-action="Index">Home</a>
+        <span>›</span>
+        <a asp-controller="CampusEvents" asp-action="Index">Campus Events</a>
+        <span>›</span>
+        <span class="breadcrumb-current">@Model.Title</span>
+    </nav>
+
+    <section class="lb-hero-header">
+        <div>
+            <p class="lb-eyebrow">📅 @Model.EventDate.ToString("MMMM dd, yyyy • hh:mm tt")</p>
+            <h1 class="lb-title">@Model.Title</h1>
+            <p class="lb-subtitle">📍 Venue: @Model.Venue</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p style="margin-top:10px; max-width:680px; line-height:1.55; opacity:0.9;">@Model.Description</p>
+            }
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="lb-header-right" style="display:flex; flex-direction:row; gap:10px;">
+                <a asp-controller="Products" asp-action="Create" class="btn-visit-stall first-stall-btn" style="text-decoration:none;">
+                    + List Item for Event
+                </a>
+                <a asp-controller="CampusEvents" asp-action="Edit" asp-route-id="@Model.Id" class="btn-visit-stall" style="text-decoration:none;">
+                    Edit
+                </a>
+                <a asp-controller="CampusEvents" asp-action="Delete" asp-route-id="@Model.Id" class="btn-visit-stall" style="text-decoration:none; border-color:#dc2626; color:#fca5a5;">
+                    Delete
+                </a>
+            </div>
+        }
+    </section>
+
+    <section class="seller-listings-panel">
+        <div class="seller-listings-toolbar">
+            <h2>Featured Stall Listings (@Model.Products.Count)</h2>
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <div style="text-align:center; padding: 36px 16px; opacity:0.8;">
+                <p>No items have been linked to this campus event yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="seller-grid">
+                @foreach (var item in Model.Products)
+                {
+                    var imgSrc = string.IsNullOrWhiteSpace(item.ImageUrl)
+                        ? Url.Content("~/images/PUP-Up Logo.png")
+                        : (item.ImageUrl.StartsWith("http") || item.ImageUrl.StartsWith("/")
+                            ? item.ImageUrl
+                            : Url.Content("~/images/" + item.ImageUrl));
+
+                    <article class="seller-listing-card">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-thumb-link">
+                            <img src="@imgSrc" alt="@item.Name" />
+                        </a>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-item-title">@item.Name</a>
+                        <p class="seller-item-price">PHP @item.Price.ToString("N2")</p>
+                        <p class="seller-item-cond">@(item.IsPreSale ? "Pre-Order" : "On-Hand") • @item.StockQuantity left</p>
+                        <p class="seller-item-likes">By @(item.Seller?.FullName ?? "PUP Iskolar")</p>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+</div>

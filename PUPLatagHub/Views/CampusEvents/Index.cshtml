@@ -1,0 +1,67 @@
+﻿@model IEnumerable<PUPLatagHub.Models.CampusEvent>
+@{
+    ViewData["Title"] = "Campus Latag & Pop-Up Events";
+}
+
+<div class="leaderboard-page">
+
+    <section class="lb-hero-header">
+        <div>
+            <p class="lb-eyebrow">PUP STA. MESA BAZAARS</p>
+            <h1 class="lb-title">Campus Latag &amp; Pop-Up Events</h1>
+            <p class="lb-subtitle">Discover upcoming student fairs, Lagoon bazaars, and org pop-up stalls</p>
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="lb-header-right">
+                <a asp-controller="CampusEvents" asp-action="Create" class="btn-visit-stall first-stall-btn" style="text-decoration:none;">
+                    + Schedule Campus Event
+                </a>
+            </div>
+        }
+    </section>
+
+    @if (!Model.Any())
+    {
+        <div style="text-align:center; padding: 48px 16px; border-radius: 14px; background: rgba(255,255,255,0.03);">
+            <p style="font-size:1.1rem; font-weight:600; margin-bottom:8px;">No scheduled campus events yet.</p>
+            <p style="opacity:0.75; margin-bottom:20px;">Create a campus latag or bazaar event so student sellers can link their pre-order listings to it!</p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="CampusEvents" asp-action="Create" class="btn-search" style="text-decoration:none;">Create First Event</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="podium-grid">
+            @foreach (var ev in Model)
+            {
+                <article class="podium-card" style="text-align:left; align-items:flex-start;">
+                    <p class="podium-rank-label gold-label">📅 @ev.EventDate.ToString("MMM dd, yyyy • hh:mm tt")</p>
+                    <h2 class="podium-name" style="margin-top:6px;">@ev.Title</h2>
+                    <p class="podium-meta" style="margin-bottom:10px;">
+                        📍 <strong>@ev.Venue</strong> &bull; <strong>@ev.Products.Count</strong> linked item(s)
+                    </p>
+                    @if (!string.IsNullOrWhiteSpace(ev.Description))
+                    {
+                        <p style="font-size:0.9rem; opacity:0.85; line-height:1.5; margin-bottom:16px;">@ev.Description</p>
+                    }
+                    <div style="display:flex; gap:10px; margin-top:auto; width:100%;">
+                        <a asp-controller="CampusEvents" asp-action="Details" asp-route-id="@ev.Id" class="btn-visit-stall first-stall-btn" style="flex:1; text-align:center;">
+                            View Stalls ↗
+                        </a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="CampusEvents" asp-action="Edit" asp-route-id="@ev.Id" class="btn-visit-stall" style="text-align:center;">
+                                Edit
+                            </a>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+</div>

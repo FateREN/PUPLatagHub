@@ -1,0 +1,44 @@
+﻿@model PUPLatagHub.Models.CampusEvent
+@{
+    ViewData["Title"] = "Schedule Campus Event";
+}
+
+<div style="display:flex; justify-content:center; padding: 36px 16px;">
+    <div class="modal-card" style="max-width: 540px; width: 100%;">
+        <div class="modal-top-bar">
+            <div class="brand-logo small">
+                <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                <span>PUP-Up Events</span>
+            </div>
+        </div>
+        <h2 class="modal-title">Create Campus Event</h2>
+        <p class="modal-subtitle">Add a PUP bazaar, org fair, or Lagoon latag schedule</p>
+
+        <form class="modal-form" asp-controller="CampusEvents" asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" style="color:#ff6b6b; font-size:0.875rem;"></div>
+
+            <input asp-for="Title" class="modal-input" placeholder="Event Title (e.g. IskoTaris Year-End Bazaar)" required />
+            <span asp-validation-for="Title" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <input asp-for="Venue" class="modal-input" placeholder="Venue (e.g. PUP Lagoon, Linear Park, Dome)" required />
+            <span asp-validation-for="Venue" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <label style="font-size:0.82rem; opacity:0.85;">Event Date &amp; Time</label>
+            <input asp-for="EventDate" type="datetime-local" class="modal-input" required />
+            <span asp-validation-for="EventDate" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <textarea asp-for="Description" class="modal-input" rows="3" placeholder="Event details, booth guidelines, or schedule..."></textarea>
+            <span asp-validation-for="Description" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <button type="submit" class="btn-modal-primary">Publish Event</button>
+        </form>
+
+        <p class="modal-switch">
+            <a asp-controller="CampusEvents" asp-action="Index" class="link-gold">← Back to Campus Events</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

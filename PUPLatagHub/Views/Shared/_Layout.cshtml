@@ -20,13 +20,14 @@
                     <span>PUP-Up</span>
                 </a>
                 <ul class="nav-links">
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Gadgets">Gadgets</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Food">Food</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Books">Books</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Uniform">Uniform</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Services">Services</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Accessories">Accessories</a></li>
-                    <li><a asp-controller="Products" asp-action="Index">All Categories</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Gadgets">Gadgets</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Food">Food</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Books">Books</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Uniform">Uniform</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Services">Services</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Accessories">Accessories</a></li>
+                    <li><a asp-controller="Products" asp-action="Index">All Listings</a></li>
+                    <li><a asp-controller="CampusEvents" asp-action="Index">Events</a></li>
                     <li><a asp-controller="Leaderboard" asp-action="Index" class="nav-gold">Leaderboards</a></li>
                 </ul>
             </nav>
@@ -34,11 +35,14 @@
             <div class="nav-pill nav-right">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="Account" asp-action="SellerProfile" class="nav-action-btn" style="text-decoration:none;">
-                        @User.Identity.Name
+                    <a asp-controller="Account" asp-action="SellerProfile" class="nav-action-btn" style="text-decoration:none;" title="My Stall & Reviews">
+                        My Stall
+                    </a>
+                    <a asp-controller="PreOrders" asp-action="Index" class="nav-action-btn" style="text-decoration:none;" title="My Pre-Orders & Incoming Orders">
+                        Orders
                     </a>
                     <a asp-controller="Products" asp-action="Create" class="nav-action-btn nav-gold" style="text-decoration:none;">
-                        Sell
+                        + Sell
                     </a>
                     <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline; margin:0;">
                         <button type="submit" class="nav-action-btn">Log out</button>
@@ -134,7 +138,7 @@
                         closeModal(id);
                     }
         }
-          function switchModal(fromId, toId) {
+         function switchModal(fromId, toId) {
             closeModal(fromId);
             openModal(toId);
                 }
