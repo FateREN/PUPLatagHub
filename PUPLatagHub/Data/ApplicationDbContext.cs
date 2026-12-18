@@ -16,6 +16,7 @@ namespace PUPLatagHub.Data
         // Each DbSet<T> tells EF Core to create a table in MS SQL Server
         public DbSet<CampusEvent> CampusEvents { get; set; }
         public DbSet<Product> Products { get; set; }
+        public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<PreOrder> PreOrders { get; set; }
         public DbSet<Review> Reviews { get; set; }
 
@@ -42,6 +43,13 @@ namespace PUPLatagHub.Data
                 .WithMany()
                 .HasForeignKey(r => r.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // 4. Delete linked ProductImages automatically when their Product is deleted
+            builder.Entity<ProductImage>()
+                .HasOne(pi => pi.Product)
+                .WithMany(p => p.Images)
+                .HasForeignKey(pi => pi.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

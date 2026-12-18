@@ -38,6 +38,17 @@
         "Well Used",
         "N/A"
     }, Model.Condition);
+
+    var existingImages = Model.Images?
+        .OrderBy(i => i.DisplayOrder)
+        .ThenBy(i => i.Id)
+        .ToList() ?? new List<PUPLatagHub.Models.ProductImage>();
+
+    var legacyImgSrc = !string.IsNullOrWhiteSpace(Model.ImageUrl)
+        ? (Model.ImageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || Model.ImageUrl.StartsWith("/")
+            ? Model.ImageUrl
+            : Url.Content("~/images/" + Model.ImageUrl))
+        : null;
 }
 
 <div style="display:flex; justify-content:center; padding: 36px 16px;">
@@ -51,9 +62,10 @@
         <h2 class="modal-title">Edit Listing</h2>
         <p class="modal-subtitle">Update your item details, price, or stock</p>
 
-        <form class="modal-form" asp-controller="Products" asp-action="Edit" method="post">
+        <form class="modal-form" asp-controller="Products" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" style="color:#ff6b6b; font-size:0.875rem;"></div>
             <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ImageUrl" />
 
             <input asp-for="Name" class="modal-input" placeholder="Item Name" required />
             <span asp-validation-for="Name" style="color:#ff6b6b; font-size:0.82rem;"></span>
@@ -106,8 +118,57 @@
                 </div>
             </div>
 
-            <input asp-for="ImageUrl" class="modal-input" placeholder="Image filename in wwwroot/images (e.g. seller-calculator.jpg)" />
-            <span asp-validation-for="ImageUrl" style="color:#ff6b6b; font-size:0.82rem;"></span>
+            <div>
+                <label for="imageFiles" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:6px;">
+                    Product Images (max 5 total • JPG, PNG, or WEBP • max 5 MB each)
+                </label>
+
+                @if (existingImages.Any())
+                {
+                    <div id="existingImagesContainer" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        @for (int i = 0; i < existingImages.Count; i++)
+                        {
+                            var img = existingImages[i];
+                            var thumbSrc = img.ImageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || img.ImageUrl.StartsWith("/")
+                                ? img.ImageUrl
+                                : Url.Content("~/images/" + img.ImageUrl);
+
+                            <label class="existing-img-card" style="position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; background:rgba(255,255,255,0.04); padding:6px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); cursor:pointer;">
+                                @if (i == 0)
+                                {
+                                    <span style="position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.75); color:#f5d061; font-size:0.65rem; font-weight:700; padding:2px 6px; border-radius:6px; pointer-events:none;">Cover</span>
+                                }
+                                <img src="@thumbSrc" alt="@Model.Name" style="width:84px; height:84px; object-fit:cover; border-radius:8px; display:block;" />
+                                <span style="display:flex; align-items:center; gap:4px; font-size:0.75rem; color:#ff6b6b;">
+                                    <input type="checkbox" class="remove-existing-img" name="removeImageIds" value="@img.Id" />
+                                    Remove
+                                </span>
+                            </label>
+                        }
+                    </div>
+                }
+                else if (legacyImgSrc != null)
+                {
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; background:rgba(255,255,255,0.04); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.12);">
+                        <img src="@legacyImgSrc" alt="@Model.Name" style="width:64px; height:64px; object-fit:cover; border-radius:8px;" />
+                        <span style="font-size:0.76rem; opacity:0.8; line-height:1.4;">Current cover photo. Uploading new images below will replace it as the cover.</span>
+                    </div>
+                }
+
+                <input type="file"
+                       id="imageFiles"
+                       name="imageFiles"
+                       multiple
+                       data-max-images="5"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       class="modal-input"
+                       style="width:100%; padding: 9px 12px; box-sizing: border-box;" />
+                <div id="imageCountLabel" style="font-size:0.78rem; opacity:0.75; margin-top:4px;">
+                    @(existingImages.Any() ? $"0 new • {existingImages.Count} kept ({existingImages.Count} / 5 total)" : "0 / 5 image(s) selected")
+                </div>
+                @Html.ValidationMessage("Images", "", new { style = "color:#ff6b6b; font-size:0.82rem; display:block; margin-top:4px;" })
+                <div id="imagePreviews" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;"></div>
+            </div>
 
             <select asp-for="CampusEventId" asp-items="ViewBag.CampusEventId" class="modal-input">
                 <option value="">-- Optional: Link to a Campus Event --</option>
@@ -129,4 +190,161 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rawFileInput = document.getElementById("imageFiles");
+            const rawPreviewContainer = document.getElementById("imagePreviews");
+            const rawCountLabel = document.getElementById("imageCountLabel");
+            const existingContainer = document.getElementById("existingImagesContainer");
+
+            if (!(rawFileInput instanceof HTMLInputElement) || !(rawPreviewContainer instanceof HTMLElement)) {
+                return;
+            }
+
+            const fileInput = rawFileInput;
+            const previewContainer = rawPreviewContainer;
+            const countLabel = rawCountLabel instanceof HTMLElement ? rawCountLabel : null;
+            const hasExisting = existingContainer !== null;
+
+            const maxAttr = fileInput.getAttribute("data-max-images");
+            const maxImages = maxAttr ? (parseInt(maxAttr, 10) || 5) : 5;
+            const dt = new DataTransfer();
+
+            function syncExistingCardStyles() {
+                document.querySelectorAll(".remove-existing-img").forEach(function (el) {
+                    if (!(el instanceof HTMLInputElement)) {
+                        return;
+                    }
+                    const card = el.closest(".existing-img-card");
+                    if (card instanceof HTMLElement) {
+                        card.style.opacity = el.checked ? "0.45" : "1";
+                        card.style.borderColor = el.checked ? "#dc2626" : "rgba(255,255,255,0.12)";
+                    }
+                });
+            }
+
+            function updateCountLabel() {
+                if (!countLabel) {
+                    return;
+                }
+                if (hasExisting) {
+                    const keptCount = document.querySelectorAll(".remove-existing-img:not(:checked)").length;
+                    const totalCount = keptCount + dt.files.length;
+                    if (totalCount > maxImages) {
+                        countLabel.style.color = "#ff6b6b";
+                        countLabel.textContent = dt.files.length + " new + " + keptCount + " kept = " + totalCount + " / " + maxImages + " (remove an image to fit the limit)";
+                    } else {
+                        countLabel.style.color = "";
+                        countLabel.textContent = dt.files.length + " new • " + keptCount + " kept (" + totalCount + " / " + maxImages + " total)";
+                    }
+                } else {
+                    countLabel.style.color = "";
+                    countLabel.textContent = dt.files.length + " / " + maxImages + " image(s) selected";
+                }
+            }
+
+            function renderPreviews() {
+                previewContainer.innerHTML = "";
+                const files = dt.files;
+                updateCountLabel();
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files.item(i);
+                    if (!file) {
+                        continue;
+                    }
+
+                    const wrapper = document.createElement("div");
+                    wrapper.style.position = "relative";
+                    wrapper.style.width = "92px";
+                    wrapper.style.height = "92px";
+
+                    const img = document.createElement("img");
+                    img.alt = file.name;
+                    img.style.width = "100%";
+                    img.style.height = "100%";
+                    img.style.objectFit = "cover";
+                    img.style.borderRadius = "10px";
+                    img.style.border = "1px solid rgba(255,255,255,0.15)";
+
+                    const reader = new FileReader();
+                    reader.addEventListener("load", function () {
+                        if (typeof reader.result === "string") {
+                            img.src = reader.result;
+                        }
+                    });
+                    reader.readAsDataURL(file);
+
+                    const removeBtn = document.createElement("button");
+                    removeBtn.type = "button";
+                    removeBtn.textContent = "×";
+                    removeBtn.setAttribute("aria-label", "Remove " + file.name);
+                    removeBtn.style.position = "absolute";
+                    removeBtn.style.top = "-6px";
+                    removeBtn.style.right = "-6px";
+                    removeBtn.style.width = "22px";
+                    removeBtn.style.height = "22px";
+                    removeBtn.style.borderRadius = "50%";
+                    removeBtn.style.border = "none";
+                    removeBtn.style.background = "#dc2626";
+                    removeBtn.style.color = "#fff";
+                    removeBtn.style.cursor = "pointer";
+                    removeBtn.style.fontSize = "14px";
+                    removeBtn.style.lineHeight = "1";
+
+                    const removeIndex = i;
+                    removeBtn.addEventListener("click", function () {
+                        dt.items.remove(removeIndex);
+                        fileInput.files = dt.files;
+                        renderPreviews();
+                    });
+
+                    wrapper.appendChild(img);
+                    wrapper.appendChild(removeBtn);
+                    previewContainer.appendChild(wrapper);
+                }
+            }
+
+            fileInput.addEventListener("change", function () {
+                const incoming = fileInput.files;
+                if (!incoming) {
+                    return;
+                }
+
+                const keptCount = hasExisting
+                    ? document.querySelectorAll(".remove-existing-img:not(:checked)").length
+                    : 0;
+                const allowedNew = Math.max(0, maxImages - keptCount);
+
+                let skipped = false;
+                for (let i = 0; i < incoming.length; i++) {
+                    const file = incoming.item(i);
+                    if (!file) {
+                        continue;
+                    }
+                    if (dt.items.length >= allowedNew) {
+                        skipped = true;
+                        break;
+                    }
+                    dt.items.add(file);
+                }
+
+                fileInput.files = dt.files;
+                renderPreviews();
+
+                if (skipped) {
+                    window.alert("You can upload a maximum of " + maxImages + " images total per listing. Check Remove on an existing photo first if you want to add another.");
+                }
+            });
+
+            document.querySelectorAll(".remove-existing-img").forEach(function (checkbox) {
+                checkbox.addEventListener("change", function () {
+                    syncExistingCardStyles();
+                    updateCountLabel();
+                });
+            });
+
+            syncExistingCardStyles();
+        });
+    </script>
 }

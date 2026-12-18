@@ -14,7 +14,7 @@
         <h2 class="modal-title">Sell an Item</h2>
         <p class="modal-subtitle">Post a product or pre-order listing for fellow Iskolars</p>
 
-        <form class="modal-form" asp-controller="Products" asp-action="Create" method="post">
+        <form class="modal-form" asp-controller="Products" asp-action="Create" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" style="color:#ff6b6b; font-size:0.875rem;"></div>
 
             <input asp-for="Name" class="modal-input" placeholder="Item Name (e.g. Scientific Calculator, Graham Balls)" required />
@@ -88,8 +88,22 @@
                 </div>
             </div>
 
-            <input asp-for="ImageUrl" class="modal-input" placeholder="Image filename in wwwroot/images (e.g. seller-calculator.jpg)" />
-            <span asp-validation-for="ImageUrl" style="color:#ff6b6b; font-size:0.82rem;"></span>
+            <div>
+                <label for="imageFiles" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">
+                    Product Images (up to 5 • JPG, PNG, or WEBP • max 5 MB each; first photo is the cover)
+                </label>
+                <input type="file"
+                       id="imageFiles"
+                       name="imageFiles"
+                       multiple
+                       data-max-images="5"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       class="modal-input"
+                       style="width:100%; padding: 9px 12px; box-sizing: border-box;" />
+                <div id="imageCountLabel" style="font-size:0.78rem; opacity:0.75; margin-top:4px;">0 / 5 image(s) selected</div>
+                @Html.ValidationMessage("Images", "", new { style = "color:#ff6b6b; font-size:0.82rem; display:block; margin-top:4px;" })
+                <div id="imagePreviews" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;"></div>
+            </div>
 
             <select asp-for="CampusEventId" asp-items="ViewBag.CampusEventId" class="modal-input">
                 <option value="">-- Optional: Link to a Campus Event --</option>
@@ -111,4 +125,118 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rawFileInput = document.getElementById("imageFiles");
+            const rawPreviewContainer = document.getElementById("imagePreviews");
+            const rawCountLabel = document.getElementById("imageCountLabel");
+
+            if (!(rawFileInput instanceof HTMLInputElement) || !(rawPreviewContainer instanceof HTMLElement)) {
+                return;
+            }
+
+            const fileInput = rawFileInput;
+            const previewContainer = rawPreviewContainer;
+            const countLabel = rawCountLabel instanceof HTMLElement ? rawCountLabel : null;
+
+            const maxAttr = fileInput.getAttribute("data-max-images");
+            const maxImages = maxAttr ? (parseInt(maxAttr, 10) || 5) : 5;
+            const dt = new DataTransfer();
+
+            function updateCountLabel() {
+                if (countLabel) {
+                    countLabel.textContent = dt.files.length + " / " + maxImages + " image(s) selected";
+                }
+            }
+
+            function renderPreviews() {
+                previewContainer.innerHTML = "";
+                const files = dt.files;
+                updateCountLabel();
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files.item(i);
+                    if (!file) {
+                        continue;
+                    }
+
+                    const wrapper = document.createElement("div");
+                    wrapper.style.position = "relative";
+                    wrapper.style.width = "96px";
+                    wrapper.style.height = "96px";
+
+                    const img = document.createElement("img");
+                    img.alt = file.name;
+                    img.style.width = "100%";
+                    img.style.height = "100%";
+                    img.style.objectFit = "cover";
+                    img.style.borderRadius = "10px";
+                    img.style.border = "1px solid rgba(255,255,255,0.15)";
+
+                    const reader = new FileReader();
+                    reader.addEventListener("load", function () {
+                        if (typeof reader.result === "string") {
+                            img.src = reader.result;
+                        }
+                    });
+                    reader.readAsDataURL(file);
+
+                    const removeBtn = document.createElement("button");
+                    removeBtn.type = "button";
+                    removeBtn.textContent = "×";
+                    removeBtn.setAttribute("aria-label", "Remove " + file.name);
+                    removeBtn.style.position = "absolute";
+                    removeBtn.style.top = "-6px";
+                    removeBtn.style.right = "-6px";
+                    removeBtn.style.width = "22px";
+                    removeBtn.style.height = "22px";
+                    removeBtn.style.borderRadius = "50%";
+                    removeBtn.style.border = "none";
+                    removeBtn.style.background = "#dc2626";
+                    removeBtn.style.color = "#fff";
+                    removeBtn.style.cursor = "pointer";
+                    removeBtn.style.fontSize = "14px";
+                    removeBtn.style.lineHeight = "1";
+
+                    const removeIndex = i;
+                    removeBtn.addEventListener("click", function () {
+                        dt.items.remove(removeIndex);
+                        fileInput.files = dt.files;
+                        renderPreviews();
+                    });
+
+                    wrapper.appendChild(img);
+                    wrapper.appendChild(removeBtn);
+                    previewContainer.appendChild(wrapper);
+                }
+            }
+
+            fileInput.addEventListener("change", function () {
+                const incoming = fileInput.files;
+                if (!incoming) {
+                    return;
+                }
+
+                let skipped = false;
+                for (let i = 0; i < incoming.length; i++) {
+                    const file = incoming.item(i);
+                    if (!file) {
+                        continue;
+                    }
+                    if (dt.items.length >= maxImages) {
+                        skipped = true;
+                        break;
+                    }
+                    dt.items.add(file);
+                }
+
+                fileInput.files = dt.files;
+                renderPreviews();
+
+                if (skipped) {
+                    window.alert("You can upload a maximum of " + maxImages + " images per listing.");
+                }
+            });
+        });
+    </script>
 }

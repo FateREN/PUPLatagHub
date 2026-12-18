@@ -392,6 +392,32 @@ namespace PUPLatagHub.Data.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("PUPLatagHub.Models.ProductImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductImages");
+                });
+
             modelBuilder.Entity("PUPLatagHub.Models.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -523,6 +549,17 @@ namespace PUPLatagHub.Data.Migrations
                     b.Navigation("Seller");
                 });
 
+            modelBuilder.Entity("PUPLatagHub.Models.ProductImage", b =>
+                {
+                    b.HasOne("PUPLatagHub.Models.Product", "Product")
+                        .WithMany("Images")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("PUPLatagHub.Models.Review", b =>
                 {
                     b.HasOne("PUPLatagHub.Models.ApplicationUser", null)
@@ -562,6 +599,8 @@ namespace PUPLatagHub.Data.Migrations
 
             modelBuilder.Entity("PUPLatagHub.Models.Product", b =>
                 {
+                    b.Navigation("Images");
+
                     b.Navigation("PreOrders");
 
                     b.Navigation("Reviews");

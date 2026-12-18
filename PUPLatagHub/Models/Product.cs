@@ -39,7 +39,7 @@ namespace PUPLatagHub.Models
         [Required, StringLength(30)]
         public string Condition { get; set; } = "Brand New"; // Brand New, Like New, Lightly Used, Well Used, N/A
 
-        public string? ImageUrl { get; set; } // Path to product photo in wwwroot/images
+        public string? ImageUrl { get; set; } // Cover photo path (synced to first uploaded image)
 
         // Foreign Key linking to the logged-in PUP student seller
         public string SellerId { get; set; } = string.Empty;
@@ -49,7 +49,8 @@ namespace PUPLatagHub.Models
         public int? CampusEventId { get; set; }
         public CampusEvent? CampusEvent { get; set; }
 
-        // Navigation properties for linked pre-orders and student reviews
+        // Navigation properties for linked images, pre-orders, and student reviews
+        public ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
         public ICollection<PreOrder> PreOrders { get; set; } = new List<PreOrder>();
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
     }
