@@ -17,7 +17,15 @@ namespace PUPLatagHub.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? searchString, bool? preSaleOnly, int? eventId)
+        public async Task<IActionResult> Index(
+            string? searchString,
+            bool? preSaleOnly,
+            int? eventId,
+            string? listingType,
+            string? category,
+            string? campus,
+            string? condition,
+            string? budget)
         {
             var query = _context.Products
                 .Include(p => p.Seller)
@@ -26,7 +34,13 @@ namespace PUPLatagHub.Controllers
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchString))
-                query = query.Where(p => p.Name.Contains(searchString) || p.Description.Contains(searchString));
+            {
+                query = query.Where(p =>
+                    p.Name.Contains(searchString) ||
+                    p.Description.Contains(searchString) ||
+                    p.Category.Contains(searchString) ||
+                    p.Campus.Contains(searchString));
+            }
 
             if (preSaleOnly == true)
                 query = query.Where(p => p.IsPreSale);
@@ -34,7 +48,40 @@ namespace PUPLatagHub.Controllers
             if (eventId.HasValue)
                 query = query.Where(p => p.CampusEventId == eventId.Value);
 
-            return View(await query.ToListAsync());
+            if (!string.IsNullOrWhiteSpace(listingType))
+                query = query.Where(p => p.ListingType == listingType);
+
+            if (!string.IsNullOrWhiteSpace(category))
+                query = query.Where(p => p.Category == category);
+
+            if (!string.IsNullOrWhiteSpace(campus))
+                query = query.Where(p => p.Campus == campus);
+
+            if (!string.IsNullOrWhiteSpace(condition))
+                query = query.Where(p => p.Condition == condition);
+
+            if (!string.IsNullOrWhiteSpace(budget))
+            {
+                query = budget switch
+                {
+                    "Under PHP 500" => query.Where(p => p.Price < 500),
+                    "PHP 500 - 2,000" => query.Where(p => p.Price >= 500 && p.Price <= 2000),
+                    "PHP 2,000+" => query.Where(p => p.Price > 2000),
+                    _ => query
+                };
+            }
+
+            // Pass active filters back to the view so dropdowns stay selected
+            ViewBag.SearchString = searchString;
+            ViewBag.PreSaleOnly = preSaleOnly;
+            ViewBag.EventId = eventId;
+            ViewBag.ListingType = listingType;
+            ViewBag.Category = category;
+            ViewBag.Campus = campus;
+            ViewBag.Condition = condition;
+            ViewBag.Budget = budget;
+
+            return View(await query.OrderByDescending(p => p.Id).ToListAsync());
         }
 
         public async Task<IActionResult> Details(int? id)

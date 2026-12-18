@@ -1,28 +1,150 @@
-﻿@model IEnumerable<PUPLatagHub.Models.Product>
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<PUPLatagHub.Models.Product>
 @{
     ViewData["Title"] = "Marketplace";
+
     var currentSearch = Context.Request.Query["searchString"].ToString();
-    var preSaleOnly = Context.Request.Query["preSaleOnly"].ToString() == "true";
+    var currentListingType = Context.Request.Query["listingType"].ToString();
+    var currentCategory = Context.Request.Query["category"].ToString();
+    var currentCampus = Context.Request.Query["campus"].ToString();
+    var currentCondition = Context.Request.Query["condition"].ToString();
+    var currentBudget = Context.Request.Query["budget"].ToString();
+    var currentEventId = Context.Request.Query["eventId"].ToString();
+    var preSaleOnly = Context.Request.Query["preSaleOnly"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase);
+
+    var listingTypes = new SelectList(new[]
+    {
+        "Marketplace",
+        "Dorm & Condo",
+        "Services"
+    }, currentListingType);
+
+    var categories = new SelectList(new[]
+    {
+        "Books & Reviewers",
+        "Dorm & Condo",
+        "Gadgets & Tech",
+        "Uniform & Merch",
+        "Student Services",
+        "Food & Drinks",
+        "Accessories",
+        "Other"
+    }, currentCategory);
+
+    var campuses = new SelectList(new[]
+    {
+        "Sta. Mesa Campus",
+        "CEA / Pureza",
+        "Hasmin / Valencia",
+        "PUP Taguig"
+    }, currentCampus);
+
+    var conditions = new SelectList(new[]
+    {
+        "Brand New",
+        "Like New",
+        "Lightly Used",
+        "Well Used",
+        "N/A"
+    }, currentCondition);
+
+    var budgets = new SelectList(new[]
+    {
+        "Under PHP 500",
+        "PHP 500 - 2,000",
+        "PHP 2,000+"
+    }, currentBudget);
+
+    var hasFilters = !string.IsNullOrWhiteSpace(currentSearch)
+        || !string.IsNullOrWhiteSpace(currentListingType)
+        || !string.IsNullOrWhiteSpace(currentCategory)
+        || !string.IsNullOrWhiteSpace(currentCampus)
+        || !string.IsNullOrWhiteSpace(currentCondition)
+        || !string.IsNullOrWhiteSpace(currentBudget)
+        || !string.IsNullOrWhiteSpace(currentEventId)
+        || preSaleOnly;
 }
 
-<!-- SEARCH BAR -->
-<form class="detail-search-bar" asp-controller="Products" asp-action="Index" method="get">
-    <div class="detail-search-input">
-        <span>🔍</span>
-        <input type="text" name="searchString" value="@currentSearch" placeholder="Search for dorms, books, food, or items..." aria-label="Search listings" />
+<!-- SEARCH & FILTER FORM -->
+<form asp-controller="Products" asp-action="Index" method="get" style="margin-bottom: 18px;">
+    @if (preSaleOnly)
+    {
+        <input type="hidden" name="preSaleOnly" value="true" />
+    }
+    @if (!string.IsNullOrWhiteSpace(currentEventId))
+    {
+        <input type="hidden" name="eventId" value="@currentEventId" />
+    }
+
+    <div class="detail-search-bar" style="margin-bottom: 12px;">
+        <div class="detail-search-input">
+            <span>🔍</span>
+            <input type="text" name="searchString" value="@currentSearch" placeholder="Search for dorms, books, food, or items..." aria-label="Search listings" />
+        </div>
+        <div class="detail-search-loc">
+            <span>📍</span>
+            <input type="text" value="@(string.IsNullOrWhiteSpace(currentCampus) ? "All PUP Campuses" : currentCampus)" readonly aria-label="Location" />
+        </div>
+        <button type="submit" class="btn-search">Search</button>
     </div>
-    <div class="detail-search-loc">
-        <span>📍</span>
-        <input type="text" value="PUP Sta. Mesa" readonly aria-label="Location" />
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <select name="listingType" asp-items="listingTypes" class="modal-input" aria-label="Listing Type" style="flex:1 1 145px; width:auto; margin:0; padding:9px 12px;">
+            <option value="">All Types</option>
+        </select>
+
+        <select name="category" asp-items="categories" class="modal-input" aria-label="Category" style="flex:1 1 165px; width:auto; margin:0; padding:9px 12px;">
+            <option value="">All Categories</option>
+        </select>
+
+        <select name="campus" asp-items="campuses" class="modal-input" aria-label="Campus" style="flex:1 1 160px; width:auto; margin:0; padding:9px 12px;">
+            <option value="">All Campuses</option>
+        </select>
+
+        <select name="condition" asp-items="conditions" class="modal-input" aria-label="Condition" style="flex:1 1 145px; width:auto; margin:0; padding:9px 12px;">
+            <option value="">Any Condition</option>
+        </select>
+
+        <select name="budget" asp-items="budgets" class="modal-input" aria-label="Budget" style="flex:1 1 155px; width:auto; margin:0; padding:9px 12px;">
+            <option value="">Any Budget</option>
+        </select>
+
+        <button type="submit" class="btn-search" style="flex:0 0 auto; white-space:nowrap;">Apply Filters</button>
     </div>
-    <button type="submit" class="btn-search">Search</button>
 </form>
 
 <!-- FILTER PILLS & SELL ACTION -->
 <div class="reviews-filter-bar" style="margin-bottom: 20px;">
     <div class="filter-pills no-margin">
-        <a asp-controller="Products" asp-action="Index" class="pill @(!preSaleOnly ? "active" : "")" style="text-decoration:none;">All Listings</a>
-        <a asp-controller="Products" asp-action="Index" asp-route-preSaleOnly="true" class="pill @(preSaleOnly ? "active" : "")" style="text-decoration:none;">Pre-Order / Pre-Sale</a>
+        <a asp-controller="Products"
+           asp-action="Index"
+           asp-route-searchString="@(string.IsNullOrWhiteSpace(currentSearch) ? null : currentSearch)"
+           asp-route-listingType="@(string.IsNullOrWhiteSpace(currentListingType) ? null : currentListingType)"
+           asp-route-category="@(string.IsNullOrWhiteSpace(currentCategory) ? null : currentCategory)"
+           asp-route-campus="@(string.IsNullOrWhiteSpace(currentCampus) ? null : currentCampus)"
+           asp-route-condition="@(string.IsNullOrWhiteSpace(currentCondition) ? null : currentCondition)"
+           asp-route-budget="@(string.IsNullOrWhiteSpace(currentBudget) ? null : currentBudget)"
+           asp-route-eventId="@(string.IsNullOrWhiteSpace(currentEventId) ? null : currentEventId)"
+           class="pill @(!preSaleOnly ? "active" : "")"
+           style="text-decoration:none;">All Listings</a>
+
+        <a asp-controller="Products"
+           asp-action="Index"
+           asp-route-searchString="@(string.IsNullOrWhiteSpace(currentSearch) ? null : currentSearch)"
+           asp-route-listingType="@(string.IsNullOrWhiteSpace(currentListingType) ? null : currentListingType)"
+           asp-route-category="@(string.IsNullOrWhiteSpace(currentCategory) ? null : currentCategory)"
+           asp-route-campus="@(string.IsNullOrWhiteSpace(currentCampus) ? null : currentCampus)"
+           asp-route-condition="@(string.IsNullOrWhiteSpace(currentCondition) ? null : currentCondition)"
+           asp-route-budget="@(string.IsNullOrWhiteSpace(currentBudget) ? null : currentBudget)"
+           asp-route-eventId="@(string.IsNullOrWhiteSpace(currentEventId) ? null : currentEventId)"
+           asp-route-preSaleOnly="true"
+           class="pill @(preSaleOnly ? "active" : "")"
+           style="text-decoration:none;">Pre-Order / Pre-Sale</a>
+
+        @if (hasFilters)
+        {
+            <a asp-controller="Products" asp-action="Index" class="pill" style="text-decoration:none;">✕ Clear Filters</a>
+        }
     </div>
 
     @if (User.Identity?.IsAuthenticated == true)
@@ -35,16 +157,35 @@
 <section class="seller-listings-panel">
     <div class="seller-listings-toolbar">
         <h2>Campus Listings (@Model.Count())</h2>
+        @if (hasFilters)
+        {
+            <p style="font-size:0.85rem; opacity:0.75; margin:4px 0 0;">
+                Showing filtered results
+                @(string.IsNullOrWhiteSpace(currentListingType) ? "" : $"• {currentListingType}")
+                @(string.IsNullOrWhiteSpace(currentCategory) ? "" : $"• {currentCategory}")
+                @(string.IsNullOrWhiteSpace(currentCampus) ? "" : $"• {currentCampus}")
+                @(string.IsNullOrWhiteSpace(currentCondition) ? "" : $"• {currentCondition}")
+                @(string.IsNullOrWhiteSpace(currentBudget) ? "" : $"• {currentBudget}")
+                @(string.IsNullOrWhiteSpace(currentSearch) ? "" : $"• \"{currentSearch}\"")
+                @(preSaleOnly ? "• Pre-Order Only" : "")
+            </p>
+        }
     </div>
 
     @if (!Model.Any())
     {
         <div style="text-align:center; padding: 48px 16px;">
-            <p style="font-size:1.1rem; font-weight:600; margin-bottom:8px;">No listings found yet.</p>
-            <p style="opacity:0.75; margin-bottom:20px;">Be the first Iskolar to post an item in this category!</p>
+            <p style="font-size:1.1rem; font-weight:600; margin-bottom:8px;">No listings found.</p>
+            <p style="opacity:0.75; margin-bottom:20px;">
+                @(hasFilters ? "Try clearing or loosening your filters to see more listings." : "Be the first Iskolar to post an item in this category!")
+            </p>
+            @if (hasFilters)
+            {
+                <a asp-controller="Products" asp-action="Index" class="btn-search" style="text-decoration:none; margin-right:8px;">Clear Filters</a>
+            }
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a asp-controller="Products" asp-action="Create" class="btn-search" style="text-decoration:none;">Post First Listing</a>
+                <a asp-controller="Products" asp-action="Create" class="btn-search" style="text-decoration:none;">Post Listing</a>
             }
         </div>
     }
@@ -75,7 +216,10 @@
                     <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="seller-item-title">@item.Name</a>
                     <p class="seller-item-price">PHP @item.Price.ToString("N2")</p>
                     <p class="seller-item-cond">
-                        @(item.IsPreSale ? "Pre-Sale" : "On-Hand") • @item.StockQuantity left
+                        @(item.IsPreSale ? "Pre-Sale" : "On-Hand") • @item.StockQuantity left • @item.Condition
+                    </p>
+                    <p class="seller-item-likes">
+                        @item.Category • @item.Campus
                     </p>
                     <p class="seller-item-likes">
                         By @(item.Seller?.FullName ?? "PUP Iskolar") • ★ @item.Reviews.Count review(s)

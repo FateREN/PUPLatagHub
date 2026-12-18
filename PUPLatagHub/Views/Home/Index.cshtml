@@ -3,49 +3,73 @@
     ViewData["Title"] = "Buy, Sell, and Trade Across PUP!";
 }
 
+<style>
+    .search-field select[name="budget"] {
+        min-width: 165px;
+        padding-right: 28px;
+    }
+
+    .search-field select {
+        min-width: 135px;
+    }
+
+    a.pill {
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+
 <!-- HERO BANNER -->
 <section class="hero-banner" style="background-image: linear-gradient(90deg, rgba(26, 7, 7, 0.85) 0%, rgba(26, 7, 7, 0.45) 60%, rgba(26, 7, 7, 0.3) 100%), url('@Url.Content("~/images/pup-lagoon-hero.jpg")');">
     <div class="hero-content">
         <h1>Buy, Sell, and Trade Across PUP!</h1>
 
         <div class="search-widget">
-            <div class="search-tabs">
-                <button type="button" class="search-tab active">Marketplace</button>
-                <button type="button" class="search-tab">Dorm &amp; Condo</button>
-                <button type="button" class="search-tab">Services</button>
+            <div class="search-tabs" id="heroSearchTabs">
+                <button type="button" class="search-tab active" data-listing-type="Marketplace">Marketplace</button>
+                <button type="button" class="search-tab" data-listing-type="Dorm &amp; Condo">Dorm &amp; Condo</button>
+                <button type="button" class="search-tab" data-listing-type="Services">Services</button>
             </div>
             <form class="search-bar-box" asp-controller="Products" asp-action="Index" method="get">
+                <input type="hidden" name="listingType" id="listingTypeInput" value="Marketplace" />
                 <div class="search-field">
                     <select name="category" aria-label="Category">
-                        <option value="">Category</option>
-                        <option>Dorm &amp; Condo</option>
-                        <option>Books &amp; Reviewers</option>
-                        <option>Gadgets &amp; Tech</option>
-                        <option>Uniform &amp; Merch</option>
+                        <option value="">All Categories</option>
+                        <option value="Books &amp; Reviewers">Books &amp; Reviewers</option>
+                        <option value="Dorm &amp; Condo">Dorm &amp; Condo</option>
+                        <option value="Gadgets &amp; Tech">Gadgets &amp; Tech</option>
+                        <option value="Uniform &amp; Merch">Uniform &amp; Merch</option>
+                        <option value="Student Services">Student Services</option>
+                        <option value="Food &amp; Drinks">Food &amp; Drinks</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Other">Other</option>
                     </select>
                 </div>
                 <div class="search-field">
                     <select name="campus" aria-label="Campus">
-                        <option>Sta. Mesa Campus</option>
-                        <option>CEA / Pureza</option>
-                        <option>Hasmin / Valencia</option>
-                        <option>PUP Taguig</option>
+                        <option value="">All Campuses</option>
+                        <option value="Sta. Mesa Campus">Sta. Mesa Campus</option>
+                        <option value="CEA / Pureza">CEA / Pureza</option>
+                        <option value="Hasmin / Valencia">Hasmin / Valencia</option>
+                        <option value="PUP Taguig">PUP Taguig</option>
                     </select>
                 </div>
                 <div class="search-field">
                     <select name="condition" aria-label="Condition">
                         <option value="">Condition: Any</option>
-                        <option>Brand New</option>
-                        <option>Lightly Used</option>
-                        <option>Well Used</option>
+                        <option value="Brand New">Brand New</option>
+                        <option value="Like New">Like New</option>
+                        <option value="Lightly Used">Lightly Used</option>
+                        <option value="Well Used">Well Used</option>
+                        <option value="N/A">N/A</option>
                     </select>
                 </div>
                 <div class="search-field">
                     <select name="budget" aria-label="Budget">
-                        <option value="">Budget</option>
-                        <option>Under PHP 500</option>
-                        <option>PHP 500 - 2,000</option>
-                        <option>PHP 2,000+</option>
+                        <option value="">Any Budget</option>
+                        <option value="Under PHP 500">Under PHP 500</option>
+                        <option value="PHP 500 - 2,000">PHP 500 - 2,000</option>
+                        <option value="PHP 2,000+">PHP 2,000+</option>
                     </select>
                 </div>
                 <button type="submit" class="btn-search">Search</button>
@@ -56,7 +80,7 @@
             <span>Trending:</span>
             <a asp-controller="Products" asp-action="Index" asp-route-searchString="Uniform">PUP Uniform</a> •
             <a asp-controller="Products" asp-action="Index" asp-route-searchString="Calculus">Calculus Books</a> •
-            <a asp-controller="Products" asp-action="Index" asp-route-searchString="Dorm">Dorm Rooms</a> •
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo">Dorm Rooms</a> •
             <a asp-controller="Products" asp-action="Index" asp-route-searchString="Laptop">Laptops</a>
         </p>
     </div>
@@ -78,27 +102,27 @@
         <h2>Featured Categories</h2>
     </div>
     <div class="category-grid">
-        <a asp-controller="Products" asp-action="Index" asp-route-searchString="Book" class="category-card">
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="category-card">
             <img src="~/images/cat-books.jpg" alt="Books &amp; Reviewers" />
             <h3>Books &amp; Reviewers</h3>
             <p>120+ Listings</p>
         </a>
-        <a asp-controller="Products" asp-action="Index" asp-route-searchString="Dorm" class="category-card">
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="category-card">
             <img src="~/images/cat-dorms.jpg" alt="Dorm &amp; Condo" />
             <h3>Dorm &amp; Condo</h3>
             <p>45+ Listings</p>
         </a>
-        <a asp-controller="Products" asp-action="Index" asp-route-searchString="Gadget" class="category-card">
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Gadgets & Tech" class="category-card">
             <img src="~/images/cat-gadgets.jpg" alt="Gadgets &amp; Tech" />
             <h3>Gadgets &amp; Tech</h3>
             <p>85+ Listings</p>
         </a>
-        <a asp-controller="Products" asp-action="Index" asp-route-searchString="Merch" class="category-card">
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Uniform & Merch" class="category-card">
             <img src="~/images/cat-merch.jpg" alt="Clothing &amp; Merch" />
             <h3>Clothing &amp; Merch</h3>
             <p>60+ Listings</p>
         </a>
-        <a asp-controller="Products" asp-action="Index" asp-route-searchString="Service" class="category-card">
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Services" class="category-card">
             <img src="~/images/cat-services.jpg" alt="Student Services" />
             <h3>Student Services</h3>
             <p>30+ Listings</p>
@@ -142,7 +166,7 @@
                     </div>
                     <a asp-controller="Products" asp-action="Details" asp-route-id="@item.Id" class="listing-title">@item.Name</a>
                     <p class="listing-meta">
-                        @(item.IsPreSale ? "Pre-Order" : "On-Hand") • @item.StockQuantity left
+                        @(item.IsPreSale ? "Pre-Order" : "On-Hand") • @item.StockQuantity left • @item.Category
                         @(item.CampusEvent != null ? $" • {item.CampusEvent.Title}" : "")
                     </p>
                     <div class="listing-seller-row">
@@ -165,23 +189,23 @@
 <section class="section-block">
     <div class="section-header">
         <h2>Newly Listed Dorms &amp; Condos Near PUP</h2>
-        <a asp-controller="Products" asp-action="Index" class="view-all-link">View All 'Sta. Mesa' &gt;</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-campus="Sta. Mesa Campus" class="view-all-link">View All 'Sta. Mesa' &gt;</a>
     </div>
 
     <div class="filter-pills">
-        <button type="button" class="pill active">Sta. Mesa</button>
-        <button type="button" class="pill">Pureza</button>
-        <button type="button" class="pill">Anonas</button>
-        <button type="button" class="pill">Stop &amp; Shop</button>
-        <button type="button" class="pill">Cubao</button>
-        <button type="button" class="pill">Recto</button>
-        <button type="button" class="pill">Legarda</button>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Sta. Mesa" class="pill active">Sta. Mesa</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Pureza" class="pill">Pureza</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Anonas" class="pill">Anonas</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Stop & Shop" class="pill">Stop &amp; Shop</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Cubao" class="pill">Cubao</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Recto" class="pill">Recto</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" asp-route-searchString="Legarda" class="pill">Legarda</a>
     </div>
 
     <div class="product-grid">
         <!-- CARD 1: TORRE LORENZO -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-thumb">
                 <img src="~/images/dorm-torre.jpg" alt="Torre Lorenzo Studio Unit near PUP" />
                 <div class="carousel-dots">
                     <span class="dot active"></span>
@@ -195,7 +219,7 @@
                 <span class="price">PHP 5,500</span>
                 <span class="likes">4 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Torre Lorenzo Studio Unit near PUP</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-title">Torre Lorenzo Studio Unit near PUP</a>
             <p class="listing-meta">1 Bed • 1 Bath • 21 sqm • Sta. Mesa</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -205,13 +229,13 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="btn-chat">Chat</a>
             </div>
         </article>
 
         <!-- CARD 2 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-thumb">
                 <img src="~/images/dorm-teresa.jpg" alt="Teresa St. Dormitory" />
                 <div class="carousel-dots">
                     <span class="dot active"></span>
@@ -225,7 +249,7 @@
                 <span class="price">PHP 3,500</span>
                 <span class="likes">6 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Teresa St. Dormitory</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-title">Teresa St. Dormitory</a>
             <p class="listing-meta">3 Bed • 1 Bath • 25 sqm • Sta. Mesa</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -235,20 +259,20 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="btn-chat">Chat</a>
             </div>
         </article>
 
         <!-- CARD 3 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-thumb">
                 <img src="~/images/dorm-pureza.jpg" alt="Pureza Condo" />
             </a>
             <div class="listing-price-row">
                 <span class="price">PHP 6,000</span>
                 <span class="likes">10 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Pureza Condo</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-title">Pureza Condo</a>
             <p class="listing-meta">2 Bed • 1 Bath • 27 sqm • Sta. Mesa</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -258,13 +282,13 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="btn-chat">Chat</a>
             </div>
         </article>
 
         <!-- CARD 4 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-thumb">
                 <img src="~/images/dorm-anonas.jpg" alt="Anonas Studio Unit" />
                 <div class="carousel-dots">
                     <span class="dot active"></span>
@@ -278,7 +302,7 @@
                 <span class="price">PHP 3,000</span>
                 <span class="likes">33 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Anonas Studio Unit</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="listing-title">Anonas Studio Unit</a>
             <p class="listing-meta">1 Bed • 1 Bath • 20 sqm • Sta. Mesa</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -288,7 +312,7 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-listingType="Dorm & Condo" class="btn-chat">Chat</a>
             </div>
         </article>
     </div>
@@ -298,30 +322,30 @@
 <section class="section-block">
     <div class="section-header">
         <h2>Newly Listed Books for Sale</h2>
-        <a asp-controller="Products" asp-action="Index" class="view-all-link">View All 'Accounting' &gt;</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Accounting" class="view-all-link">View All 'Accounting' &gt;</a>
     </div>
 
     <div class="filter-pills">
-        <button type="button" class="pill active">Accounting</button>
-        <button type="button" class="pill">Mathematics</button>
-        <button type="button" class="pill">Natural Sciences</button>
-        <button type="button" class="pill">Writing</button>
-        <button type="button" class="pill">Philosophy</button>
-        <button type="button" class="pill">Life and Works of Rizal</button>
-        <button type="button" class="pill">Literature &amp; Classics</button>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Accounting" class="pill active">Accounting</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Math" class="pill">Mathematics</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Science" class="pill">Natural Sciences</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Writing" class="pill">Writing</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Philosophy" class="pill">Philosophy</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Rizal" class="pill">Life and Works of Rizal</a>
+        <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" asp-route-searchString="Literature" class="pill">Literature &amp; Classics</a>
     </div>
 
     <div class="product-grid">
         <!-- BOOK 1 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-thumb">
                 <img src="~/images/book-takeall.jpg" alt="Take all Accounting Books" />
             </a>
             <div class="listing-price-row">
                 <span class="price">PHP 7,500</span>
                 <span class="likes">9 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Take all</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-title">Take all</a>
             <p class="listing-meta">9 Books in total</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -331,20 +355,20 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="btn-chat">Chat</a>
             </div>
         </article>
 
         <!-- BOOK 2 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-thumb">
                 <img src="~/images/book-basic-acc.jpg" alt="Basic Financial Accounting and Reporting" />
             </a>
             <div class="listing-price-row">
                 <span class="price">PHP 750</span>
                 <span class="likes">14 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Basic Financial Accounting and Reporting</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-title">Basic Financial Accounting and Reporting</a>
             <p class="listing-meta">Pre-loved, no damage</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -354,20 +378,20 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="btn-chat">Chat</a>
             </div>
         </article>
 
         <!-- BOOK 3 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-thumb">
                 <img src="~/images/book-int-acc.jpg" alt="Accounting Books Take ALL" />
             </a>
             <div class="listing-price-row">
                 <span class="price">PHP 6,000</span>
                 <span class="likes">28 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Accounting Books Take ALL</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-title">Accounting Books Take ALL</a>
             <p class="listing-meta">No annotations, condition is very nice</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -377,20 +401,20 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="btn-chat">Chat</a>
             </div>
         </article>
 
         <!-- BOOK 4 -->
         <article class="listing-card">
-            <a asp-controller="Products" asp-action="Index" class="listing-thumb">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-thumb">
                 <img src="~/images/book-4sale.jpg" alt="Accounting Books 4 Sale" />
             </a>
             <div class="listing-price-row">
                 <span class="price">PHP 3,000</span>
                 <span class="likes">10 ♡</span>
             </div>
-            <a asp-controller="Products" asp-action="Index" class="listing-title">Accounting Books 4 Sale</a>
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="listing-title">Accounting Books 4 Sale</a>
             <p class="listing-meta">Different titles available!</p>
             <div class="listing-seller-row">
                 <a asp-controller="Reviews" asp-action="Index" class="seller-info">
@@ -400,8 +424,26 @@
                         <span class="post-time">⚡ 1 hour ago</span>
                     </div>
                 </a>
-                <a asp-controller="Products" asp-action="Index" class="btn-chat">Chat</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers" class="btn-chat">Chat</a>
             </div>
         </article>
     </div>
 </section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabs = document.querySelectorAll("#heroSearchTabs .search-tab");
+        const listingTypeInput = document.getElementById("listingTypeInput");
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+
+                if (listingTypeInput instanceof HTMLInputElement) {
+                    listingTypeInput.value = tab.getAttribute("data-listing-type") || "Marketplace";
+                }
+            });
+        });
+    });
+</script>

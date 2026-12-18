@@ -20,12 +20,12 @@
                     <span>PUP-Up</span>
                 </a>
                 <ul class="nav-links">
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Gadgets">Gadgets</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Food">Food</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Books">Books</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Uniform">Uniform</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Services">Services</a></li>
-                    <li><a asp-controller="Products" asp-action="Index" asp-route-searchString="Accessories">Accessories</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Gadgets & Tech">Gadgets</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Food & Drinks">Food</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Books & Reviewers">Books</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Uniform & Merch">Uniform</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-listingType="Services">Services</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-category="Accessories">Accessories</a></li>
                     <li><a asp-controller="Products" asp-action="Index">All Listings</a></li>
                     <li><a asp-controller="CampusEvents" asp-action="Index">Events</a></li>
                     <li><a asp-controller="Leaderboard" asp-action="Index" class="nav-gold">Leaderboards</a></li>
@@ -50,9 +50,9 @@
                 }
                 else
                 {
-                    <button type="button" class="nav-action-btn" onclick="openModal('create-account-modal')">Register</button>
-                    <button type="button" class="nav-action-btn" onclick="openModal('login-modal')">Log in</button>
-                    <button type="button" class="nav-action-btn nav-gold" onclick="openModal('login-modal')">Sell</button>
+                    <button type="button" class="nav-action-btn" data-open-modal="create-account-modal">Register</button>
+                    <button type="button" class="nav-action-btn" data-open-modal="login-modal">Log in</button>
+                    <button type="button" class="nav-action-btn nav-gold" data-open-modal="login-modal">Sell</button>
                 }
             </div>
         </div>
@@ -63,14 +63,14 @@
     </main>
 
     <!-- LOG IN MODAL -->
-    <div id="login-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'login-modal')">
+    <div id="login-modal" class="modal-backdrop">
         <div class="modal-card">
             <div class="modal-top-bar">
                 <div class="brand-logo small">
                     <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
                     <span>PUP-Up</span>
                 </div>
-                <button type="button" class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+                <button type="button" class="modal-close" data-close-modal="login-modal">&times;</button>
             </div>
             <h2 class="modal-title">Log in</h2>
             <p class="modal-subtitle">Log in to your PUP-Up Iskolar account</p>
@@ -87,20 +87,20 @@
 
             <p class="modal-switch">
                 Don't have an account yet?
-                <button type="button" class="link-gold" onclick="switchModal('login-modal', 'create-account-modal')">Sign up</button>
+                <button type="button" class="link-gold" data-switch-from="login-modal" data-switch-to="create-account-modal">Sign up</button>
             </p>
         </div>
     </div>
 
     <!-- CREATE ACCOUNT MODAL -->
-    <div id="create-account-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'create-account-modal')">
+    <div id="create-account-modal" class="modal-backdrop">
         <div class="modal-card">
             <div class="modal-top-bar">
                 <div class="brand-logo small">
                     <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
                     <span>PUP-Up</span>
                 </div>
-                <button type="button" class="modal-close" onclick="closeModal('create-account-modal')">&times;</button>
+                <button type="button" class="modal-close" data-close-modal="create-account-modal">&times;</button>
             </div>
             <h2 class="modal-title">Create account</h2>
 
@@ -121,27 +121,56 @@
 
             <p class="modal-switch">
                 Already have an account?
-                <button type="button" class="link-gold" onclick="switchModal('create-account-modal', 'login-modal')">Log in</button>
+                <button type="button" class="link-gold" data-switch-from="create-account-modal" data-switch-to="login-modal">Log in</button>
             </p>
         </div>
     </div>
 
     <script>
-                    function openModal(id) {
-                    document.getElementById(id).classList.add('open');
-                }
-                function closeModal(id) {
-                    document.getElementById(id).classList.remove('open');
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const id = btn.getAttribute("data-open-modal");
+                    const modal = id ? document.getElementById(id) : null;
+                    if (modal) {
+                        modal.classList.add("open");
                     }
-                function closeModalOnBackdrop(event, id) {
-                    if (event.target.id === id) {
-                        closeModal(id);
+                });
+            });
+
+            document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const id = btn.getAttribute("data-close-modal");
+                    const modal = id ? document.getElementById(id) : null;
+                    if (modal) {
+                        modal.classList.remove("open");
                     }
-        }
-         function switchModal(fromId, toId) {
-            closeModal(fromId);
-            openModal(toId);
-                }
+                });
+            });
+
+            document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+                backdrop.addEventListener("click", function (event) {
+                    if (event.target === backdrop) {
+                        backdrop.classList.remove("open");
+                    }
+                });
+            });
+
+            document.querySelectorAll("[data-switch-to]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const fromId = btn.getAttribute("data-switch-from");
+                    const toId = btn.getAttribute("data-switch-to");
+                    const fromModal = fromId ? document.getElementById(fromId) : null;
+                    const toModal = toId ? document.getElementById(toId) : null;
+                    if (fromModal) {
+                        fromModal.classList.remove("open");
+                    }
+                    if (toModal) {
+                        toModal.classList.add("open");
+                    }
+                });
+            });
+        });
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

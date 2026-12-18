@@ -25,6 +25,60 @@
 
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div>
+                    <label asp-for="ListingType" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Listing Type</label>
+                    <select asp-for="ListingType" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Type --</option>
+                        <option value="Marketplace">Marketplace</option>
+                        <option value="Dorm &amp; Condo">Dorm &amp; Condo</option>
+                        <option value="Services">Services</option>
+                    </select>
+                    <span asp-validation-for="ListingType" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+                <div>
+                    <label asp-for="Category" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Category</label>
+                    <select asp-for="Category" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Category --</option>
+                        <option value="Books &amp; Reviewers">Books &amp; Reviewers</option>
+                        <option value="Dorm &amp; Condo">Dorm &amp; Condo</option>
+                        <option value="Gadgets &amp; Tech">Gadgets &amp; Tech</option>
+                        <option value="Uniform &amp; Merch">Uniform &amp; Merch</option>
+                        <option value="Student Services">Student Services</option>
+                        <option value="Food &amp; Drinks">Food &amp; Drinks</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span asp-validation-for="Category" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label asp-for="Campus" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Campus</label>
+                    <select asp-for="Campus" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Campus --</option>
+                        <option value="Sta. Mesa Campus">Sta. Mesa Campus</option>
+                        <option value="CEA / Pureza">CEA / Pureza</option>
+                        <option value="Hasmin / Valencia">Hasmin / Valencia</option>
+                        <option value="PUP Taguig">PUP Taguig</option>
+                    </select>
+                    <span asp-validation-for="Campus" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+                <div>
+                    <label asp-for="Condition" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Condition</label>
+                    <select asp-for="Condition" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Condition --</option>
+                        <option value="Brand New">Brand New</option>
+                        <option value="Like New">Like New</option>
+                        <option value="Lightly Used">Lightly Used</option>
+                        <option value="Well Used">Well Used</option>
+                        <option value="N/A">N/A</option>
+                    </select>
+                    <span asp-validation-for="Condition" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
                     <input asp-for="Price" type="number" step="0.01" min="1" max="100000" class="modal-input" placeholder="Price (PHP)" required />
                     <span asp-validation-for="Price" style="color:#ff6b6b; font-size:0.82rem;"></span>
                 </div>

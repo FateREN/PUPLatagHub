@@ -1,0 +1,210 @@
+﻿@model IEnumerable<PUPLatagHub.Models.PreOrder>
+@{
+    ViewData["Title"] = "My Orders";
+    var myOrders = Model?.ToList() ?? new List<PUPLatagHub.Models.PreOrder>();
+    var incomingOrders = ViewBag.IncomingOrders as List<PUPLatagHub.Models.PreOrder>
+        ?? new List<PUPLatagHub.Models.PreOrder>();
+}
+
+<!-- BREADCRUMB -->
+<nav class="breadcrumb-nav" aria-label="Breadcrumb" style="margin-top: 20px;">
+    <a asp-controller="Home" asp-action="Index">Home</a>
+    <span>›</span>
+    <a asp-controller="Products" asp-action="Index">Marketplace</a>
+    <span>›</span>
+    <span class="breadcrumb-current">Orders</span>
+</nav>
+
+@if (TempData["Success"] != null)
+{
+    <div style="background: rgba(22, 163, 74, 0.15); border: 1px solid #16a34a; color: #86efac; padding: 12px 16px; border-radius: 10px; margin: 16px 0;">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div style="background: rgba(220, 38, 38, 0.15); border: 1px solid #dc2626; color: #fca5a5; padding: 12px 16px; border-radius: 10px; margin: 16px 0;">
+        @TempData["Error"]
+    </div>
+}
+
+<!-- QUICK JUMP PILLS -->
+<div class="reviews-filter-bar" style="margin: 18px 0 20px;">
+    <div class="filter-pills no-margin">
+        <a href="#my-orders" class="pill active" style="text-decoration:none;">My Orders (@myOrders.Count)</a>
+        <a href="#incoming-orders" class="pill" style="text-decoration:none;">Incoming Seller Orders (@incomingOrders.Count)</a>
+    </div>
+    <a asp-controller="Products" asp-action="Index" class="btn-search" style="text-decoration:none;">Browse Marketplace</a>
+</div>
+
+<!-- BUYER VIEW: ORDERS YOU PLACED -->
+<section id="my-orders" class="seller-listings-panel" style="margin-bottom: 24px;">
+    <div class="seller-listings-toolbar">
+        <h2>My Orders (@myOrders.Count)</h2>
+    </div>
+
+    @if (!myOrders.Any())
+    {
+        <div style="text-align:center; padding: 36px 16px;">
+            <p style="font-size:1.05rem; font-weight:600; margin-bottom:8px;">You haven't placed any orders yet.</p>
+            <p style="opacity:0.75; margin-bottom:18px;">Open any listing in the Marketplace to reserve an item for campus pickup.</p>
+            <a asp-controller="Products" asp-action="Index" class="btn-search" style="text-decoration:none;">Explore Listings</a>
+        </div>
+    }
+    else
+    {
+        <div style="display:flex; flex-direction:column; gap:14px;">
+            @foreach (var order in myOrders)
+            {
+                var product = order.Product;
+                var imgSrc = string.IsNullOrWhiteSpace(product?.ImageUrl)
+                    ? Url.Content("~/images/PUP-Up Logo.png")
+                    : (product.ImageUrl.StartsWith("http") || product.ImageUrl.StartsWith("/")
+                        ? product.ImageUrl
+                        : Url.Content("~/images/" + product.ImageUrl));
+
+                var badgeStyle = order.Status switch
+                {
+                    "Confirmed" => "background:rgba(59,130,246,0.18); border:1px solid #3b82f6; color:#93c5fd;",
+                    "Completed" => "background:rgba(22,163,74,0.18); border:1px solid #16a34a; color:#86efac;",
+                    _ => "background:rgba(212,175,55,0.18); border:1px solid #d4af37; color:#f5d061;"
+                };
+
+                <article style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px 16px;">
+                    <img src="@imgSrc" alt="@(product?.Name ?? "Listing")" style="width:76px; height:76px; object-fit:cover; border-radius:10px; background:#1a1a1a; flex-shrink:0;" />
+
+                    <div style="flex:1 1 240px; min-width:200px;">
+                        @if (product != null)
+                        {
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" style="font-weight:700; font-size:1.02rem; color:inherit; text-decoration:none;">
+                                @product.Name
+                            </a>
+                        }
+                        else
+                        {
+                            <strong>Listing unavailable</strong>
+                        }
+                        <p style="margin:4px 0; font-size:0.86rem; opacity:0.8;">
+                            Seller: @(product?.Seller?.FullName ?? "PUP Iskolar")
+                            @(string.IsNullOrWhiteSpace(product?.Seller?.CourseYearBlock) ? "" : $" ({product!.Seller!.CourseYearBlock})")
+                        </p>
+                        <p style="margin:2px 0; font-size:0.84rem; opacity:0.75;">
+                            Qty: <strong>@order.Quantity</strong> • Pickup: <strong>@order.PickupLocation</strong> • @order.OrderDate.ToString("MMM dd, yyyy h:mm tt")
+                        </p>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:160px;">
+                        <span style="font-size:1.05rem; font-weight:700;">PHP @order.TotalPrice.ToString("N2")</span>
+                        <span style="padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; @badgeStyle">
+                            @order.Status
+                        </span>
+
+                        @if (order.Status == "Pending")
+                        {
+                            <form asp-controller="PreOrders" asp-action="Cancel" method="post" onsubmit="return confirm('Cancel this pending order and restore stock?');">
+                                <input type="hidden" name="id" value="@order.Id" />
+                                <button type="submit" style="background:none; border:1px solid #dc2626; color:#fca5a5; padding:5px 12px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
+                                    Cancel Order
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<!-- SELLER VIEW: INCOMING ORDERS FOR YOUR LISTINGS -->
+<section id="incoming-orders" class="seller-listings-panel">
+    <div class="seller-listings-toolbar">
+        <h2>Incoming Orders for Your Listings (@incomingOrders.Count)</h2>
+    </div>
+
+    @if (!incomingOrders.Any())
+    {
+        <div style="text-align:center; padding: 36px 16px;">
+            <p style="font-size:1.05rem; font-weight:600; margin-bottom:8px;">No incoming orders yet.</p>
+            <p style="opacity:0.75; margin-bottom:0;">When another Iskolar reserves one of your items, it will appear here so you can confirm or complete it.</p>
+        </div>
+    }
+    else
+    {
+        <div style="display:flex; flex-direction:column; gap:14px;">
+            @foreach (var order in incomingOrders)
+            {
+                var product = order.Product;
+                var imgSrc = string.IsNullOrWhiteSpace(product?.ImageUrl)
+                    ? Url.Content("~/images/PUP-Up Logo.png")
+                    : (product.ImageUrl.StartsWith("http") || product.ImageUrl.StartsWith("/")
+                        ? product.ImageUrl
+                        : Url.Content("~/images/" + product.ImageUrl));
+
+                var badgeStyle = order.Status switch
+                {
+                    "Confirmed" => "background:rgba(59,130,246,0.18); border:1px solid #3b82f6; color:#93c5fd;",
+                    "Completed" => "background:rgba(22,163,74,0.18); border:1px solid #16a34a; color:#86efac;",
+                    _ => "background:rgba(212,175,55,0.18); border:1px solid #d4af37; color:#f5d061;"
+                };
+
+                <article style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px 16px;">
+                    <img src="@imgSrc" alt="@(product?.Name ?? "Listing")" style="width:76px; height:76px; object-fit:cover; border-radius:10px; background:#1a1a1a; flex-shrink:0;" />
+
+                    <div style="flex:1 1 240px; min-width:200px;">
+                        @if (product != null)
+                        {
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" style="font-weight:700; font-size:1.02rem; color:inherit; text-decoration:none;">
+                                @product.Name
+                            </a>
+                        }
+                        else
+                        {
+                            <strong>Listing unavailable</strong>
+                        }
+                        <p style="margin:4px 0; font-size:0.86rem; opacity:0.8;">
+                            Buyer: @(order.Buyer?.FullName ?? "PUP Iskolar")
+                            @(string.IsNullOrWhiteSpace(order.Buyer?.CourseYearBlock) ? "" : $" ({order.Buyer!.CourseYearBlock})")
+                        </p>
+                        <p style="margin:2px 0; font-size:0.84rem; opacity:0.75;">
+                            Qty: <strong>@order.Quantity</strong> • Pickup: <strong>@order.PickupLocation</strong> • @order.OrderDate.ToString("MMM dd, yyyy h:mm tt")
+                        </p>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:190px;">
+                        <span style="font-size:1.05rem; font-weight:700;">PHP @order.TotalPrice.ToString("N2")</span>
+                        <span style="padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; @badgeStyle">
+                            @order.Status
+                        </span>
+
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+                            @if (order.Status == "Pending")
+                            {
+                                <form asp-controller="PreOrders" asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <input type="hidden" name="status" value="Confirmed" />
+                                    <button type="submit" class="btn-seller-chat" style="padding:6px 12px; font-size:0.82rem;">Confirm</button>
+                                </form>
+
+                                <form asp-controller="PreOrders" asp-action="Cancel" method="post" onsubmit="return confirm('Decline this order and restore stock?');">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <button type="submit" style="background:none; border:1px solid #dc2626; color:#fca5a5; padding:5px 12px; border-radius:8px; cursor:pointer; font-size:0.82rem;">
+                                        Decline
+                                    </button>
+                                </form>
+                            }
+                            else if (order.Status == "Confirmed")
+                            {
+                                <form asp-controller="PreOrders" asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <input type="hidden" name="status" value="Completed" />
+                                    <button type="submit" class="btn-seller-chat" style="padding:6px 12px; font-size:0.82rem;">Mark Completed</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

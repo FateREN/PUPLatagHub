@@ -1,6 +1,43 @@
-﻿@model PUPLatagHub.Models.Product
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model PUPLatagHub.Models.Product
 @{
     ViewData["Title"] = "Edit Listing";
+
+    var listingTypes = new SelectList(new[]
+    {
+        "Marketplace",
+        "Dorm & Condo",
+        "Services"
+    }, Model.ListingType);
+
+    var categories = new SelectList(new[]
+    {
+        "Books & Reviewers",
+        "Dorm & Condo",
+        "Gadgets & Tech",
+        "Uniform & Merch",
+        "Student Services",
+        "Food & Drinks",
+        "Accessories",
+        "Other"
+    }, Model.Category);
+
+    var campuses = new SelectList(new[]
+    {
+        "Sta. Mesa Campus",
+        "CEA / Pureza",
+        "Hasmin / Valencia",
+        "PUP Taguig"
+    }, Model.Campus);
+
+    var conditions = new SelectList(new[]
+    {
+        "Brand New",
+        "Like New",
+        "Lightly Used",
+        "Well Used",
+        "N/A"
+    }, Model.Condition);
 }
 
 <div style="display:flex; justify-content:center; padding: 36px 16px;">
@@ -23,6 +60,40 @@
 
             <textarea asp-for="Description" class="modal-input" rows="3" placeholder="Description, condition, meetup spot..." required></textarea>
             <span asp-validation-for="Description" style="color:#ff6b6b; font-size:0.82rem;"></span>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label asp-for="ListingType" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Listing Type</label>
+                    <select asp-for="ListingType" asp-items="listingTypes" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Type --</option>
+                    </select>
+                    <span asp-validation-for="ListingType" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+                <div>
+                    <label asp-for="Category" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Category</label>
+                    <select asp-for="Category" asp-items="categories" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Category --</option>
+                    </select>
+                    <span asp-validation-for="Category" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <label asp-for="Campus" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Campus</label>
+                    <select asp-for="Campus" asp-items="campuses" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Campus --</option>
+                    </select>
+                    <span asp-validation-for="Campus" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+                <div>
+                    <label asp-for="Condition" style="display:block; font-size:0.8rem; opacity:0.8; margin-bottom:4px;">Condition</label>
+                    <select asp-for="Condition" asp-items="conditions" class="modal-input" style="width:100%;" required>
+                        <option value="">-- Select Condition --</option>
+                    </select>
+                    <span asp-validation-for="Condition" style="color:#ff6b6b; font-size:0.82rem;"></span>
+                </div>
+            </div>
 
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div>
