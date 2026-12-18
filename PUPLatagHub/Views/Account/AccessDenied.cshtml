@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<div style="display:flex; justify-content:center; padding: 48px 16px;">
+    <div class="modal-card" style="text-align:center;">
+        <div class="modal-top-bar" style="justify-content:center;">
+            <div class="brand-logo small">
+                <img src="~/images/PUP-Up Logo.png" alt="PUP-Up Logo" class="brand-icon-img" />
+                <span>PUP-Up</span>
+            </div>
+        </div>
+
+        <div style="width:56px; height:56px; margin: 8px auto 16px auto; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(220,38,38,0.14); border:1px solid #dc2626; color:#fca5a5;">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </div>
+
+        <h2 class="modal-title" style="margin-bottom:8px;">Access denied</h2>
+        <p class="modal-subtitle" style="line-height:1.5; margin-bottom:24px;">
+            You don't have permission to view this page. Order chats are private to the buyer and seller of that specific order.
+        </p>
+
+        @if (isSignedIn)
+        {
+            <a asp-controller="PreOrders"
+               asp-action="Index"
+               class="btn-modal-primary"
+               style="display:inline-flex; align-items:center; justify-content:center; width:100%; box-sizing:border-box; text-decoration:none;">
+                Go to My Orders
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account"
+               asp-action="Login"
+               class="btn-modal-primary"
+               style="display:inline-flex; align-items:center; justify-content:center; width:100%; box-sizing:border-box; text-decoration:none;">
+                Log in to continue
+            </a>
+        }
+
+        <p class="modal-switch" style="margin-top:16px;">
+            <a asp-controller="Home" asp-action="Index" class="link-gold" style="text-decoration:none;">← Back to Home</a>
+        </p>
+    </div>
+</div>

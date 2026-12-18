@@ -37,7 +37,7 @@ namespace PUPLatagHub.Services
             {
                 From = new MailAddress(senderEmail, "PUP Latag Hub Verification"),
                 Subject = "Your PUP Latag Hub 6-Digit Verification Code",
-                Body = $"Hello {fullName},\n\nYour PUP Latag Hub verification code is: {code}\n\nThis code expires in 1 minute.",
+                Body = $"Hello {fullName},\n\nYour PUP Latag Hub verification code is: {code}\n\nThis code expires in 3 minutes.",
                 IsBodyHtml = false
             };
             mailMessage.To.Add(toEmail);

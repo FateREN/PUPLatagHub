@@ -19,6 +19,7 @@ namespace PUPLatagHub.Data
         public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<PreOrder> PreOrders { get; set; }
         public DbSet<Review> Reviews { get; set; }
+        public DbSet<OrderMessage> OrderMessages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -50,6 +51,20 @@ namespace PUPLatagHub.Data
                 .WithMany(p => p.Images)
                 .HasForeignKey(pi => pi.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // 5. Delete chat messages automatically if their PreOrder is removed
+            builder.Entity<OrderMessage>()
+                .HasOne(m => m.PreOrder)
+                .WithMany()
+                .HasForeignKey(m => m.PreOrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // 6. Prevent MS SQL Server "multiple cascade paths" errors on OrderMessages
+            builder.Entity<OrderMessage>()
+                .HasOne(m => m.Sender)
+                .WithMany()
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

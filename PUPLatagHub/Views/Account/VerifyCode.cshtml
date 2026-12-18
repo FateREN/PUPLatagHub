@@ -1,6 +1,14 @@
 ﻿@model PUPLatagHub.Controllers.VerifyCodeViewModel
 @{
     ViewData["Title"] = "Verify PUP Webmail";
+    var remainingSeconds = Math.Max(0, Model.RemainingSeconds);
+    var initialMinutes = remainingSeconds / 60;
+    var initialSeconds = remainingSeconds % 60;
+    var initialDisplay = $"{initialMinutes}:{initialSeconds:D2}";
+    var isExpired = remainingSeconds <= 0;
+
+    var cooldownSeconds = Math.Max(0, Model.ResendCooldownSeconds);
+    var isCooldownActive = cooldownSeconds > 0;
 }
 
 <div style="display:flex; justify-content:center; padding: 48px 16px;">
@@ -14,6 +22,20 @@
         <h2 class="modal-title">Verify your Webmail</h2>
         <p class="modal-subtitle">Enter the 6-digit code sent to <strong>@Model.Email</strong></p>
 
+        @if (TempData["Success"] != null)
+        {
+            <div style="background:rgba(22,163,74,0.15); border:1px solid #16a34a; color:#86efac; padding:10px 12px; border-radius:10px; font-size:0.85rem; margin-bottom:12px;">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div style="background:rgba(220,38,38,0.15); border:1px solid #dc2626; color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:0.85rem; margin-bottom:12px;">
+                @TempData["Error"]
+            </div>
+        }
+
         <form class="modal-form" asp-controller="Account" asp-action="VerifyCode" method="post">
             <div asp-validation-summary="ModelOnly" style="color:#ff6b6b; font-size:0.875rem;"></div>
             <input type="hidden" asp-for="Email" />
@@ -21,15 +43,39 @@
             <input asp-for="Code" class="modal-input" placeholder="6-digit OTP code" maxlength="6" autocomplete="one-time-code" style="text-align:center; letter-spacing:0.35em; font-size:1.25rem; font-weight:700;" required />
             <span asp-validation-for="Code" style="color:#ff6b6b; font-size:0.82rem;"></span>
 
+            <div id="otpTimerBox"
+                 data-remaining-seconds="@remainingSeconds"
+                 style="display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 12px; border-radius:10px; font-size:0.88rem; border:1px solid @(isExpired ? "#dc2626" : "rgba(212,175,55,0.45)"); background:@(isExpired ? "rgba(220,38,38,0.14)" : "rgba(212,175,55,0.1)"); color:@(isExpired ? "#ff6b6b" : "#f5d061");">
+                <span id="otpTimerLabel">@(isExpired ? "Code expired" : "Code expires in")</span>
+                <strong id="otpCountdown" style="font-variant-numeric: tabular-nums; @(isExpired ? "display:none;" : "")">@initialDisplay</strong>
+            </div>
+
             <p class="modal-note">
-                Codes expire after 1 minute. If your code expired, log in again to receive a fresh code.
+                Codes expire after 3 minutes. Didn't receive it or expired? Request a new code below.
             </p>
 
-            <button type="submit" class="btn-modal-primary">Verify &amp; Continue</button>
+            <button type="submit"
+                    id="verifySubmitBtn"
+                    class="btn-modal-primary"
+                    disabled="@isExpired"
+                    style="@(isExpired ? "opacity:0.55; cursor:not-allowed;" : null)">
+                Verify &amp; Continue
+            </button>
+        </form>
+
+        <form asp-controller="Account" asp-action="ResendCode" method="post" style="margin-top:12px;">
+            <input type="hidden" name="email" value="@Model.Email" />
+            <button type="submit"
+                    id="resendCodeBtn"
+                    data-cooldown-seconds="@cooldownSeconds"
+                    disabled="@isCooldownActive"
+                    style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid rgba(212,175,55,0.45); background:rgba(212,175,55,0.08); color:#f5d061; font-weight:600; font-size:0.9rem; cursor:@(isCooldownActive ? "not-allowed" : "pointer"); opacity:@(isCooldownActive ? "0.55" : "1");">
+                @(isCooldownActive ? $"Resend code in {cooldownSeconds}s" : "Resend code")
+            </button>
         </form>
 
         <p class="modal-switch">
-            Need a new code?
+            Wrong email address?
             <a asp-controller="Account" asp-action="Login" class="link-gold">Back to Log in</a>
         </p>
     </div>
@@ -37,4 +83,108 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const rawTimerBox = document.getElementById("otpTimerBox");
+            const rawTimerLabel = document.getElementById("otpTimerLabel");
+            const rawCountdown = document.getElementById("otpCountdown");
+            const rawSubmitBtn = document.getElementById("verifySubmitBtn");
+            const rawResendBtn = document.getElementById("resendCodeBtn");
+
+            const timerBox = rawTimerBox instanceof HTMLElement ? rawTimerBox : null;
+            const timerLabel = rawTimerLabel instanceof HTMLElement ? rawTimerLabel : null;
+            const countdown = rawCountdown instanceof HTMLElement ? rawCountdown : null;
+            const submitBtn = rawSubmitBtn instanceof HTMLButtonElement ? rawSubmitBtn : null;
+            const resendBtn = rawResendBtn instanceof HTMLButtonElement ? rawResendBtn : null;
+
+            if (!timerBox && !resendBtn) {
+                return;
+            }
+
+            const otpAttr = timerBox ? timerBox.getAttribute("data-remaining-seconds") : null;
+            const parsedOtp = otpAttr ? parseInt(otpAttr, 10) : 0;
+            const initialOtpSeconds = Number.isNaN(parsedOtp) ? 0 : Math.max(0, parsedOtp);
+            const otpExpiresAt = Date.now() + (initialOtpSeconds * 1000);
+
+            const cooldownAttr = resendBtn ? resendBtn.getAttribute("data-cooldown-seconds") : null;
+            const parsedCooldown = cooldownAttr ? parseInt(cooldownAttr, 10) : 0;
+            const initialCooldownSeconds = Number.isNaN(parsedCooldown) ? 0 : Math.max(0, parsedCooldown);
+            const resendReadyAt = Date.now() + (initialCooldownSeconds * 1000);
+
+            let intervalId = 0;
+
+            function renderTimers() {
+                const now = Date.now();
+                const otpSecondsLeft = Math.max(0, Math.ceil((otpExpiresAt - now) / 1000));
+                const cooldownSecondsLeft = Math.max(0, Math.ceil((resendReadyAt - now) / 1000));
+
+                if (timerBox) {
+                    if (otpSecondsLeft <= 0) {
+                        timerBox.style.borderColor = "#dc2626";
+                        timerBox.style.background = "rgba(220,38,38,0.14)";
+                        timerBox.style.color = "#ff6b6b";
+                        if (timerLabel) {
+                            timerLabel.textContent = "Code expired";
+                        }
+                        if (countdown) {
+                            countdown.style.display = "none";
+                        }
+                        if (submitBtn) {
+                            submitBtn.disabled = true;
+                            submitBtn.style.opacity = "0.55";
+                            submitBtn.style.cursor = "not-allowed";
+                        }
+                    } else {
+                        const mins = Math.floor(otpSecondsLeft / 60);
+                        const secs = otpSecondsLeft % 60;
+                        const paddedSecs = secs < 10 ? "0" + secs : String(secs);
+
+                        if (countdown) {
+                            countdown.textContent = mins + ":" + paddedSecs;
+                            countdown.style.display = "inline";
+                        }
+
+                        if (otpSecondsLeft <= 30) {
+                            timerBox.style.borderColor = "rgba(251,146,60,0.6)";
+                            timerBox.style.background = "rgba(251,146,60,0.14)";
+                            timerBox.style.color = "#fb923c";
+                        } else {
+                            timerBox.style.borderColor = "rgba(212,175,55,0.45)";
+                            timerBox.style.background = "rgba(212,175,55,0.1)";
+                            timerBox.style.color = "#f5d061";
+                        }
+                    }
+                }
+
+                if (resendBtn) {
+                    if (cooldownSecondsLeft <= 0) {
+                        resendBtn.disabled = false;
+                        resendBtn.style.opacity = "1";
+                        resendBtn.style.cursor = "pointer";
+                        resendBtn.textContent = "Resend code";
+                    } else {
+                        resendBtn.disabled = true;
+                        resendBtn.style.opacity = "0.55";
+                        resendBtn.style.cursor = "not-allowed";
+                        resendBtn.textContent = "Resend code in " + cooldownSecondsLeft + "s";
+                    }
+                }
+
+                if (otpSecondsLeft <= 0 && cooldownSecondsLeft <= 0 && intervalId !== 0) {
+                    window.clearInterval(intervalId);
+                    intervalId = 0;
+                }
+            }
+
+            renderTimers();
+            if (initialOtpSeconds > 0 || initialCooldownSeconds > 0) {
+                intervalId = window.setInterval(renderTimers, 250);
+                document.addEventListener("visibilitychange", function () {
+                    if (!document.hidden) {
+                        renderTimers();
+                    }
+                });
+            }
+        });
+    </script>
 }

@@ -11,6 +11,9 @@ namespace PUPLatagHub.Controllers
 {
     public class AccountController : Controller
     {
+        private const int OtpExpiryMinutes = 3;
+        private const int ResendCooldownSeconds = 60;
+
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly EmailService _emailService;
@@ -58,7 +61,7 @@ namespace PUPLatagHub.Controllers
                 StudentNumber = model.StudentNumber,
                 EmailConfirmed = false,
                 VerificationCode = otpCode,
-                CodeExpiry = DateTime.Now.AddMinutes(1)
+                CodeExpiry = DateTime.Now.AddMinutes(OtpExpiryMinutes)
             };
 
             var result = await _userManager.CreateAsync(user, model.Password);
@@ -77,34 +80,52 @@ namespace PUPLatagHub.Controllers
 
         // 2. 6-DIGIT VERIFICATION
         [HttpGet]
-        public IActionResult VerifyCode(string email)
+        public async Task<IActionResult> VerifyCode(string email)
         {
-            if (string.IsNullOrEmpty(email)) return RedirectToAction(nameof(Login));
-            return View(new VerifyCodeViewModel { Email = email });
+            if (string.IsNullOrWhiteSpace(email)) return RedirectToAction(nameof(Login));
+
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null || user.EmailConfirmed)
+                return RedirectToAction(nameof(Login));
+
+            return View(new VerifyCodeViewModel
+            {
+                Email = user.Email ?? email,
+                RemainingSeconds = GetRemainingSeconds(user.CodeExpiry),
+                ResendCooldownSeconds = GetResendCooldownSeconds(user.CodeExpiry)
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyCode(VerifyCodeViewModel model)
         {
+            var user = !string.IsNullOrWhiteSpace(model.Email)
+                ? await _userManager.FindByEmailAsync(model.Email)
+                : null;
+
+            model.RemainingSeconds = user != null ? GetRemainingSeconds(user.CodeExpiry) : 0;
+            model.ResendCooldownSeconds = user != null ? GetResendCooldownSeconds(user.CodeExpiry) : 0;
+
             if (!ModelState.IsValid) return View(model);
 
-            var user = await _userManager.FindByEmailAsync(model.Email);
             if (user == null)
             {
                 ModelState.AddModelError(string.Empty, "Account not found.");
                 return View(model);
             }
 
-            if (user.VerificationCode != model.Code)
+            if (user.CodeExpiry == null || user.CodeExpiry < DateTime.Now)
             {
-                ModelState.AddModelError("Code", "Invalid 6-digit verification code.");
+                model.RemainingSeconds = 0;
+                model.ResendCooldownSeconds = 0;
+                ModelState.AddModelError("Code", "Code expired. Click Resend code below to get a new one.");
                 return View(model);
             }
 
-            if (user.CodeExpiry < DateTime.Now)
+            if (user.VerificationCode != model.Code)
             {
-                ModelState.AddModelError("Code", "Code expired. Please log in again to get a new code.");
+                ModelState.AddModelError("Code", "Invalid 6-digit verification code.");
                 return View(model);
             }
 
@@ -115,6 +136,36 @@ namespace PUPLatagHub.Controllers
 
             await _signInManager.SignInAsync(user, isPersistent: false);
             return RedirectToAction("Index", "Home");
+        }
+
+        // 2b. RESEND 6-DIGIT VERIFICATION CODE
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendCode(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(Login));
+
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null || user.EmailConfirmed)
+                return RedirectToAction(nameof(Login));
+
+            int cooldownLeft = GetResendCooldownSeconds(user.CodeExpiry);
+            if (cooldownLeft > 0)
+            {
+                TempData["Error"] = $"Please wait {cooldownLeft} second{(cooldownLeft == 1 ? "" : "s")} before requesting a new code.";
+                return RedirectToAction(nameof(VerifyCode), new { email = user.Email });
+            }
+
+            string newCode = Random.Shared.Next(100000, 1000000).ToString();
+            user.VerificationCode = newCode;
+            user.CodeExpiry = DateTime.Now.AddMinutes(OtpExpiryMinutes);
+            await _userManager.UpdateAsync(user);
+
+            await _emailService.SendVerificationCodeAsync(user.Email!, user.FullName, newCode);
+
+            TempData["Success"] = "A new 6-digit verification code has been sent to your PUP Webmail.";
+            return RedirectToAction(nameof(VerifyCode), new { email = user.Email });
         }
 
         // 3. LOGIN
@@ -138,7 +189,7 @@ namespace PUPLatagHub.Controllers
             {
                 string newCode = Random.Shared.Next(100000, 1000000).ToString();
                 user.VerificationCode = newCode;
-                user.CodeExpiry = DateTime.Now.AddMinutes(1);
+                user.CodeExpiry = DateTime.Now.AddMinutes(OtpExpiryMinutes);
                 await _userManager.UpdateAsync(user);
 
                 await _emailService.SendVerificationCodeAsync(user.Email!, user.FullName, newCode);
@@ -213,6 +264,25 @@ namespace PUPLatagHub.Controllers
 
             return View(model);
         }
+
+        // 6. ACCESS DENIED
+        [HttpGet]
+        public IActionResult AccessDenied() => View();
+
+        private static int GetRemainingSeconds(DateTime? codeExpiry)
+        {
+            if (codeExpiry == null) return 0;
+            var remaining = (int)Math.Ceiling((codeExpiry.Value - DateTime.Now).TotalSeconds);
+            return remaining > 0 ? remaining : 0;
+        }
+
+        private static int GetResendCooldownSeconds(DateTime? codeExpiry)
+        {
+            int remaining = GetRemainingSeconds(codeExpiry);
+            int threshold = (OtpExpiryMinutes * 60) - ResendCooldownSeconds;
+            int wait = remaining - threshold;
+            return Math.Clamp(wait, 0, ResendCooldownSeconds);
+        }
     }
 
     public class SellerProfileViewModel
@@ -254,6 +324,9 @@ namespace PUPLatagHub.Controllers
 
         [Required, StringLength(6, MinimumLength = 6, ErrorMessage = "Enter the 6-digit code.")]
         public string Code { get; set; } = string.Empty;
+
+        public int RemainingSeconds { get; set; }
+        public int ResendCooldownSeconds { get; set; }
     }
 
     public class LoginViewModel

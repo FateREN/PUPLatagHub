@@ -278,6 +278,38 @@ namespace PUPLatagHub.Data.Migrations
                     b.ToTable("CampusEvents");
                 });
 
+            modelBuilder.Entity("PUPLatagHub.Models.OrderMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PreOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PreOrderId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("OrderMessages");
+                });
+
             modelBuilder.Entity("PUPLatagHub.Models.PreOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -507,6 +539,25 @@ namespace PUPLatagHub.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PUPLatagHub.Models.OrderMessage", b =>
+                {
+                    b.HasOne("PUPLatagHub.Models.PreOrder", "PreOrder")
+                        .WithMany()
+                        .HasForeignKey("PreOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PUPLatagHub.Models.ApplicationUser", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PreOrder");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("PUPLatagHub.Models.PreOrder", b =>
